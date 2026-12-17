@@ -1,0 +1,5 @@
+Architekci / myśliciele — Fable, Opus, GPT-6 Astra, GPT-5.6 Sol, Kimi K3. Analiza, planowanie, rozumowanie wielokrokowe. Droższe, ale w zadaniach wymagających myślenia nie mają sensownych zamienników. Do tego doszła im nowa specjalizacja: zarządzanie subagentami. Architekt nie musi pisać każdej linii sam — rozbija zadanie, powołuje subagentów na tańszych modelach, rozdaje im pracę i weryfikuje to, co wróciło.
+
+Implementatorzy — Claude Opus 5, GPT-5.6 Sol, GPT-5.6 Luna, GLM-5.3, Gemini 3.8 Flash, Composer 2.5, Grok 4.6. Doskonały stosunek ceny do jakości kodu. Ten podział mówi o typie zadania, jakie model dostaje na wejściu, a nie o tym, kto mu je podaje: implementator równie dobrze odbiera wąskie, dobrze opisane zadanie od ciebie w nowej sesji, jak i od innego modelu.
+
+Niższy koszt — DeepSeek V4.1 Flash, GLM-5.3 Flash, Qwen 3.8, MiniMax M3. To przykłady modeli do porównania przy ograniczonym budżecie lub eksperymentach na większą skalę. Sprawdź stawkę konkretnego wariantu i dostawcy oraz koszt ukończonego zadania.
