@@ -112,7 +112,8 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
 | Current production | `bartbell-np72nl7w6-bartbell.vercel.app` (`vercel deploy --prod`, after replacing `SUPABASE_KEY`) |
 | Deploy path | CLI so far; Vercel Git integration + branch protection on `main` pending |
-| Supabase region | — (to be confirmed) |
+| Supabase region | `eu-central-1` (Frankfurt), the same region as the Vercel functions (`fra1`) |
+| Sign-in check | 2026-12-20: user created an account, signed in, `/dashboard` renders on production |
 
 ### Deviation from plan
 
