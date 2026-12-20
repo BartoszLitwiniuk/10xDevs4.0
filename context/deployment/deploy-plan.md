@@ -111,7 +111,7 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret), same Supabase project as production |
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
 | Current production | `bartbell-np72nl7w6-bartbell.vercel.app` (`vercel deploy --prod`, after replacing `SUPABASE_KEY`) |
-| Deploy path | CLI so far; Vercel Git integration + branch protection on `main` pending |
+| Deploy path | Vercel Git integration with `BartoszLitwiniuk/10xDevs4.0` (public repo): every PR gets a preview, merge to `main` deploys production. `main` is protected: PR required (0 approvals), required checks `ci` + `smoke` (strict), no force-push or deletion, `enforce_admins: false` |
 | Supabase region | `eu-central-1` (Frankfurt), the same region as the Vercel functions (`fra1`) |
 | Sign-in check | 2026-12-20: user created an account, signed in, `/dashboard` renders on production |
 
@@ -122,3 +122,11 @@ The plan was preview first, then `--prod` after approval. `vercel deploy` (witho
 ### Incident: Invalid API key
 
 The first production deployment answered sign-up with `Invalid API key`: the wrong value had been entered for `SUPABASE_KEY`. Sensitive Vercel variables can't be read back (`env pull` returns a placeholder), so the user replaced the key (`env rm` + `env add`, Production and Preview) and production was redeployed. Check without creating an account: POST `/api/auth/signin` with a non-existent e-mail returns `Invalid login credentials`, which means the key is accepted by Supabase.
+
+### CI fix
+
+The first `smoke` run on PR #1 failed before the app started: `supabase/setup-cli` with `version: latest` installed Supabase CLI v3, which rejects `[inbucket]` in `supabase/config.toml`. Fix: pin the CLI in CI to `2.122.0` (the same version as the `supabase` devDependency). Upgrading to CLI v3 is a separate change that includes migrating `config.toml` (`inbucket` → `local_smtp`).
+
+### Repository visibility
+
+The repo was made public by the user (2026-12-20), because GitHub Free offers branch protection only for public repos.
