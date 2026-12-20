@@ -40,16 +40,19 @@ jobs:
         run: |
           supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
           supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' > supabase.env
-      - name: Configure secrets for build and preview
+      - name: Configure secrets for build and local server
         run: |
           source supabase.env
           printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\n' "$API_URL" "$ANON_KEY" > .env
-          cp .env .dev.vars
       - run: npm run build
-      - name: Run smoke test against production preview
+      # `astro preview` is not supported by @astrojs/vercel, so the smoke test runs against `astro dev`.
+      # Never point this job at production Supabase: the smoke test creates accounts.
+      - name: Run smoke test against local server
         run: |
-          npm run preview -- --port 4321 &
+          npx astro dev --background --port 4321
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
           BASE_URL=http://localhost:4321 npm run smoke
+      - if: always()
+        run: npx astro dev stop || true
       - if: always()
         run: supabase stop --no-backup

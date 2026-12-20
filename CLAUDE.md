@@ -7,7 +7,7 @@ Bartbell: mobile-first web app that turns pasted text gym plans into clickable w
 - Take product behavior (FRs, business rules, non-goals) from @context/foundation/prd.md; do not add features it does not list.
 - Enable RLS on every new Supabase table with per-operation, per-role policies; a user must only reach their own rows.
 - API routes must export `const prerender = false`.
-- Never commit `.env` or `.dev.vars`.
+- Never commit `.env`, `.env*.local` or `.vercel/`.
 - Run `nvm use` before any npm command: Astro refuses Node < 22.23.4 and the shell default may be older (`.nvmrc` pins 26.13.0).
 
 ## Commands
@@ -16,13 +16,13 @@ Bartbell: mobile-first web app that turns pasted text gym plans into clickable w
 - `npm run build` — production build; the first build on a fresh `node_modules` can fail in Vite dependency optimization — rerun once
 - `npm run lint` — ESLint with type-checked rules
 - `npm run smoke` — auth-flow smoke test against a running server (`BASE_URL`); run after dependency upgrades
-- Other scripts (`preview`, `lint:fix`, `format`): @package.json
+- Other scripts (`lint:fix`, `format`): @package.json
 
 Pre-commit: husky + lint-staged (`lint-staged` in @package.json).
 
 ## Architecture
 
-Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Cloudflare Workers.
+Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Vercel (Hobby, functions in `fra1`, `@astrojs/vercel` with `maxDuration: 60`). Platform rationale: @context/foundation/infrastructure.md; deployed state: @context/deployment/deploy-plan.md.
 
 ### Auth flow
 
@@ -44,9 +44,9 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Clou
 
 ### Environment
 
-- Env vars: copy `.env.example` to `.env` (Node) or `.dev.vars` (Cloudflare local dev).
+- Env vars: copy `.env.example` to `.env`, or `npx vercel env pull .env.local` (linked project). Runtime values live in Vercel project env (Production / Preview), not in GitHub secrets.
 - Local Supabase: `npx supabase start` (requires Docker)
-- Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
+- Deploy: merge a PR to `main` → Vercel Git integration deploys production; PRs get preview URLs. Manual: `npx vercel` (preview), `npx vercel --prod`; rollback: `npx vercel rollback`. `astro preview` does not work with the Vercel adapter.
 
 ## Testing
 
