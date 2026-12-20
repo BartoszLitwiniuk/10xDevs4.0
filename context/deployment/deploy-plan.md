@@ -110,9 +110,14 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Env vars (Production) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret) |
 | Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret), same Supabase project as production |
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
+| Current production | `bartbell-np72nl7w6-bartbell.vercel.app` (`vercel deploy --prod`, after replacing `SUPABASE_KEY`) |
 | Deploy path | CLI so far; Vercel Git integration + branch protection on `main` pending |
 | Supabase region | — (to be confirmed) |
 
 ### Deviation from plan
 
 The plan was preview first, then `--prod` after approval. `vercel deploy` (without `--prod`) was **automatically assigned to production** because it was the project's first deployment. Vercel documents this behaviour; later deployments are previews. The verification checks were then run against production: `/` 200, `/dashboard` 302 → `/auth/signin`, `/auth/signin` 200.
+
+### Incident: Invalid API key
+
+The first production deployment answered sign-up with `Invalid API key`: the wrong value had been entered for `SUPABASE_KEY`. Sensitive Vercel variables can't be read back (`env pull` returns a placeholder), so the user replaced the key (`env rm` + `env add`, Production and Preview) and production was redeployed. Check without creating an account: POST `/api/auth/signin` with a non-existent e-mail returns `Invalid login credentials`, which means the key is accepted by Supabase.
