@@ -11,7 +11,7 @@ A modern, opinionated starter template for building fast, accessible web applica
 - [TypeScript](https://www.typescriptlang.org/) v6 - Type-safe JavaScript
 - [Tailwind CSS](https://tailwindcss.com/) v4 - Utility-first CSS framework
 - [Supabase](https://supabase.com/) - Authentication and backend-as-a-service
-- [Cloudflare Workers](https://workers.cloudflare.com/) - Edge deployment runtime
+- [Vercel](https://vercel.com/) - Serverless deployment (Node.js functions, region `fra1`)
 
 ## Prerequisites
 
@@ -35,10 +35,10 @@ npm install
 
 3. Set up Supabase and configure environment variables — see [Supabase Configuration](#supabase-configuration) below.
 
-4. Create a `.dev.vars` file for local Cloudflare dev secrets:
+4. Create a `.env` file for local secrets (or pull them from a linked Vercel project with `npx vercel env pull .env.local`):
 
 ```bash
-cp .env.example .dev.vars
+cp .env.example .env
 ```
 
 5. Run the development server:
@@ -49,9 +49,8 @@ npm run dev
 
 ## Available Scripts
 
-- `npm run dev` - Start development server (Cloudflare workerd runtime)
+- `npm run dev` - Start development server
 - `npm run build` - Build for production
-- `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint with type-checked rules
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
@@ -68,7 +67,7 @@ npm run dev
 │ ├── components/ # UI components (Astro & React)
 │ └── assets/ # Static assets
 ├── public/ # Public assets
-├── wrangler.jsonc # Cloudflare Workers config
+├── vercel.json # Vercel config (function region)
 ```
 
 ## Supabase Configuration
@@ -97,7 +96,7 @@ npx supabase init
 npx supabase start
 ```
 
-4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
+4. Copy the credentials printed by the CLI into your `.env`:
 
 ```
 SUPABASE_URL=http://127.0.0.1:54321
@@ -116,7 +115,7 @@ No database tables or migrations are required — this project uses Supabase Aut
 
 ### Using a cloud Supabase project instead
 
-If you prefer to use a hosted Supabase project, add these variables to your `.env` and `.dev.vars` files:
+If you prefer to use a hosted Supabase project, add these variables to your `.env` file (and to the Vercel project for deployments):
 
 | Variable       | Description                                                |
 | -------------- | ---------------------------------------------------------- |
@@ -151,41 +150,40 @@ Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_
 
 ## Deployment
 
-This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
+This project deploys to [Vercel](https://vercel.com/) (Hobby plan, functions in `fra1`) via the Vercel GitHub integration:
 
-1. Build the project:
+- every PR gets a preview deployment;
+- merging to `main` deploys production (merge only through PRs with green `ci` and `smoke` checks).
 
-```bash
-npm run build
-```
-
-2. Deploy with Wrangler:
+Manual deploys and rollback:
 
 ```bash
-npx wrangler deploy
+npx vercel          # preview deployment
+npx vercel --prod   # production deployment
+npx vercel rollback # back to the previous production deployment
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
+Set `SUPABASE_URL` and `SUPABASE_KEY` in the Vercel project for Production and Preview with `npx vercel env add <NAME> <environment>`. Env changes apply only to new deployments. See `context/foundation/infrastructure.md` and `context/deployment/deploy-plan.md`.
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server after dependency upgrades:
 
 ```bash
-npm run dev            # or: npm run build && npm run preview
+npm run dev
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
 It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
 
-> **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
+> **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Vercel adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
 ## CI
 
 GitHub Actions runs two jobs on every push and PR to `main`:
 
 - **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
-- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **smoke** — starts a local Supabase via the Supabase CLI, builds with the Vercel adapter, starts `astro dev` (the Vercel adapter has no `astro preview`) and runs `npm run smoke` against it. No secrets required.
 
 ## License
 
