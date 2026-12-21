@@ -110,7 +110,7 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Env vars (Production) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret) |
 | Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret), same Supabase project as production |
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
-| Current production | `bartbell-np72nl7w6-bartbell.vercel.app` (`vercel deploy --prod`, after replacing `SUPABASE_KEY`) |
+| Current production | `bartbell-lyzf5bwjg-bartbell.vercel.app`: the first deployment from `main` via Vercel Git (merge of PR #1, `978e4f2`), region `fra1` |
 | Deploy path | Vercel Git integration with `BartoszLitwiniuk/10xDevs4.0` (public repo): every PR gets a preview, merge to `main` deploys production. `main` is protected: PR required (0 approvals), required checks `ci` + `smoke` (strict), no force-push or deletion, `enforce_admins: false` |
 | Supabase region | `eu-central-1` (Frankfurt), the same region as the Vercel functions (`fra1`) |
 | Sign-in check | 2026-12-20: user created an account, signed in, `/dashboard` renders on production |
@@ -130,3 +130,9 @@ The first `smoke` run on PR #1 failed before the app started: `supabase/setup-cl
 ### Repository visibility
 
 The repo was made public by the user (2026-12-20), because GitHub Free offers branch protection only for public repos.
+
+### Final verification (2026-12-20, after merging PR #1)
+
+- Production from the Vercel Git integration: `/` 200, `/dashboard` 302 → `/auth/signin`, `/auth/signin` 200, sign-in probe with a non-existent account → `Invalid login credentials` (key OK), `λ _render [fra1]`, no errors in `vercel logs`.
+- Deployment Protection (Vercel Authentication) enabled for previews; preview Redirect URL added in Supabase Auth.
+- Rollback: `npx vercel rollback` (Hobby: to the previous production deployment, `bartbell-np72nl7w6`).
