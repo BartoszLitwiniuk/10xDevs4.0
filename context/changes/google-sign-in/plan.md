@@ -307,20 +307,20 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Type check passes: `npx astro check`
-- [x] 2.3 Production build passes: `npm run build`
-- [x] 2.4 Anonymous pages redirect to `/auth/signin` and anonymous `/api/*` returns 401 JSON
+- [x] 2.1 Lint passes: `npm run lint` — 73da4b3
+- [x] 2.2 Type check passes: `npx astro check` — 73da4b3
+- [x] 2.3 Production build passes: `npm run build` — 73da4b3
+- [x] 2.4 Anonymous pages redirect to `/auth/signin` and anonymous `/api/*` returns 401 JSON — 73da4b3
 
 #### Manual
 
-- [x] 2.5 Signed-in `/` shows the Polish start screen and "Wyloguj" lands on `/auth/signin`
+- [x] 2.5 Signed-in `/` shows the Polish start screen and "Wyloguj" lands on `/auth/signin` — 73da4b3
 
 ### Phase 3: Smoke test and docs
 
 #### Automated
 
-- [ ] 3.1 Smoke passes locally against dev server + local Supabase
+- [x] 3.1 Smoke passes locally against dev server + local Supabase
 - [ ] 3.2 CI `ci` and `smoke` jobs pass on the PR
 
 ### Phase 4: Google/Supabase configuration and preview/production verification
