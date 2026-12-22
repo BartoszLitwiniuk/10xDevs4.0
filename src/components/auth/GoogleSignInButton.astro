@@ -1,0 +1,13 @@
+---
+import { LogIn } from "lucide-react";
+---
+
+<form method="POST" action="/api/auth/google">
+  <button
+    type="submit"
+    class="flex w-full items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
+  >
+    <LogIn className="size-4" />
+    Zaloguj się przez Google
+  </button>
+</form>
