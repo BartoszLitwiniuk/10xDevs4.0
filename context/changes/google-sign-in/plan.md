@@ -293,28 +293,28 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Production build passes: `npm run build`
-- [x] 1.4 `POST /api/auth/google` returns 302 to the Supabase Google authorize URL with the local callback
-- [x] 1.5 `GET /auth/callback` without `code` returns 302 to `/auth/signin?error=`
+- [x] 1.1 Lint passes: `npm run lint` — 2a11169
+- [x] 1.2 Type check passes: `npx astro check` — 2a11169
+- [x] 1.3 Production build passes: `npm run build` — 2a11169
+- [x] 1.4 `POST /api/auth/google` returns 302 to the Supabase Google authorize URL with the local callback — 2a11169
+- [x] 1.5 `GET /auth/callback` without `code` returns 302 to `/auth/signin?error=` — 2a11169
 
 #### Manual
 
-- [x] 1.6 `/auth/signin` on a phone-sized viewport shows only the Polish Google button and the error message
+- [x] 1.6 `/auth/signin` on a phone-sized viewport shows only the Polish Google button and the error message — 2a11169
 
 ### Phase 2: Protect every route and add the start screen
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Type check passes: `npx astro check`
-- [ ] 2.3 Production build passes: `npm run build`
-- [ ] 2.4 Anonymous pages redirect to `/auth/signin` and anonymous `/api/*` returns 401 JSON
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Type check passes: `npx astro check`
+- [x] 2.3 Production build passes: `npm run build`
+- [x] 2.4 Anonymous pages redirect to `/auth/signin` and anonymous `/api/*` returns 401 JSON
 
 #### Manual
 
-- [ ] 2.5 Signed-in `/` shows the Polish start screen and "Wyloguj" lands on `/auth/signin`
+- [x] 2.5 Signed-in `/` shows the Polish start screen and "Wyloguj" lands on `/auth/signin`
 
 ### Phase 3: Smoke test and docs
 
