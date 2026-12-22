@@ -129,24 +129,26 @@ SUPABASE_KEY=<anon-key>
 
 ### Email confirmation in local development
 
-By default Supabase requires email confirmation before a user can sign in. To skip this during local development:
+The password API used by the smoke test needs sign-in right after sign-up. Local Supabase (`supabase/config.toml`) has email confirmation off; for a cloud project used locally:
 
 1. Open the Supabase dashboard for your project
 2. Go to **Authentication → Email → Confirm email**
 3. Toggle it **off**
 
-Users can then sign in immediately after sign-up without clicking a confirmation link.
-
 ### Auth routes
 
-| Route                 | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                             |
-| `/auth/signup`        | Email/password sign-up form                                             |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                     |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated) |
+The UI offers Google sign-in only.
 
-Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
+| Route                                       | Description                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/auth/signin`                              | Public sign-in page with the "Zaloguj się przez Google" button                                   |
+| `POST /api/auth/google`                     | Starts Google sign-in (302 to the Supabase authorize URL)                                        |
+| `/auth/callback`                            | OAuth callback; exchanges the code for a session and redirects to `/`                            |
+| `/`                                         | Protected start page                                                                             |
+| `POST /api/auth/signout`                    | Signs out and redirects to `/auth/signin`                                                        |
+| `POST /api/auth/signup`, `/api/auth/signin` | Email/password API for CI/local smoke tests only — no UI; production has Email provider disabled |
+
+Route protection is handled in `src/middleware.ts`: every route requires sign-in except the public allowlist (`/auth/signin`, `/auth/callback` and the `/api/auth/` prefix). Anonymous page requests redirect to `/auth/signin`; anonymous `/api/*` requests get `401` JSON.
 
 ## Deployment
 
@@ -167,7 +169,7 @@ Set `SUPABASE_URL` and `SUPABASE_KEY` in the Vercel project for Production and P
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that checks the access rules (public sign-in page, anonymous redirect and `401`, Google sign-in redirect to Supabase) and walks a signed-in path through the password API (sign-up, sign-in, protected `/`, sign-out) over HTTP. Run it against the dev server after dependency upgrades:
 
 ```bash
 npm run dev
