@@ -327,10 +327,10 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 
 #### Automated
 
-- [ ] 4.1 Production anonymous `/` returns 302 to `/auth/signin`
+- [x] 4.1 Production anonymous `/` returns 302 to `/auth/signin` — 8b1324d
 
 #### Manual
 
-- [x] 4.2 Google sign-in on the PR preview lands on `/` and sign-out returns to `/auth/signin`
-- [x] 4.3 Cancelling Google consent returns to `/auth/signin` with the Polish error
-- [ ] 4.4 Production Google sign-in works for the existing Gmail and creates a new user for a second account
+- [x] 4.2 Google sign-in on the PR preview lands on `/` and sign-out returns to `/auth/signin` — 441306c
+- [x] 4.3 Cancelling Google consent returns to `/auth/signin` with the Polish error — 441306c
+- [x] 4.4 Production Google sign-in works for the existing Gmail and creates a new user for a second account — 8b1324d
