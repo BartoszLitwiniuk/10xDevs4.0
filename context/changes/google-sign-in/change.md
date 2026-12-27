@@ -1,10 +1,10 @@
 ---
 change_id: google-sign-in
 title: Logowanie kontem Google i przekierowanie niezalogowanych
-status: archived
+status: implemented
 created: 2026-12-22
 updated: 2026-12-27
-archived_at: 2026-12-27T18:41:35Z
+archived_at: null
 ---
 
 ## Notes
