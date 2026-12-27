@@ -146,7 +146,7 @@ The UI offers Google sign-in only.
 | `/auth/callback`                            | OAuth callback; exchanges the code for a session and redirects to `/`                            |
 | `/`                                         | Protected start page                                                                             |
 | `POST /api/auth/signout`                    | Signs out and redirects to `/auth/signin`                                                        |
-| `POST /api/auth/signup`, `/api/auth/signin` | Email/password API for CI/local smoke tests only — no UI; production has Email provider disabled |
+| `POST /api/auth/signup`, `/api/auth/signin` | Email/password API for CI/local smoke tests only — no UI; returns 404 unless `ALLOW_PASSWORD_AUTH=true` (never set on Vercel); production also has the Email provider disabled |
 
 Route protection is handled in `src/middleware.ts`: every route requires sign-in except the public allowlist (`/auth/signin`, `/auth/callback` and the `/api/auth/` prefix). Anonymous page requests redirect to `/auth/signin`; anonymous `/api/*` requests get `401` JSON.
 
@@ -176,7 +176,7 @@ npm run dev
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
-It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
+It needs a reachable Supabase instance (local or cloud) with email confirmation disabled. Set `ALLOW_PASSWORD_AUTH=true` in `.env`, otherwise the password API returns 404 and the sign-up step fails.
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Vercel adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 

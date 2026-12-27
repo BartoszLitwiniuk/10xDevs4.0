@@ -18,6 +18,8 @@ export default defineConfig({
     schema: {
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // Password API (POST /api/auth/signup|signin) is for CI/local smoke only; off unless set to true.
+      ALLOW_PASSWORD_AUTH: envField.boolean({ context: "server", access: "secret", default: false }),
     },
   },
 });

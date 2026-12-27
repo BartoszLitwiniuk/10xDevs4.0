@@ -285,6 +285,22 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 - Deployed state: `context/deployment/deploy-plan.md`
 - SSR client: `src/lib/supabase.ts:5`; middleware: `src/middleware.ts:6`; smoke: `scripts/smoke.mjs:43`
 
+## Deviations
+
+Recorded after the implementation review (`reviews/impl-review.md`, 2026-12-27).
+
+During implementation (outside the plan text, all benign):
+- `eslint.config.js` ignores `.claude/**` (agent tooling, approved in phase 1).
+- `src/pages/api/auth/signup.ts` error redirects point to `/auth/signin` (the planned deletion of `/auth/signup` would otherwise break them).
+- `scripts/smoke.mjs` gained `locationExact` / `locationIncludes` matchers to assert the planned steps precisely.
+- `README.md` email-confirmation note reworded for the password API.
+
+Review fixes (after merge of PR #4):
+- F1: sign-in errors travel as fixed codes mapped in `src/lib/auth-errors.ts`; unknown `?error=` text is not rendered.
+- F2: middleware uses an exact public allowlist; the password API returns 404 unless `ALLOW_PASSWORD_AUTH=true` (CI/local only).
+- F3: `Layout.astro` renders `lang="pl"`.
+- F4: middleware logs `getUser()` errors other than a missing session.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
