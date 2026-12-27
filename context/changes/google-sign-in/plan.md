@@ -320,8 +320,8 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 
 #### Automated
 
-- [x] 3.1 Smoke passes locally against dev server + local Supabase
-- [ ] 3.2 CI `ci` and `smoke` jobs pass on the PR
+- [x] 3.1 Smoke passes locally against dev server + local Supabase — 65815a5
+- [x] 3.2 CI `ci` and `smoke` jobs pass on the PR — 65815a5
 
 ### Phase 4: Google/Supabase configuration and preview/production verification
 
@@ -331,6 +331,6 @@ The middleware already calls `supabase.auth.getUser()` per request. Unchanged.
 
 #### Manual
 
-- [ ] 4.2 Google sign-in on the PR preview lands on `/` and sign-out returns to `/auth/signin`
-- [ ] 4.3 Cancelling Google consent returns to `/auth/signin` with the Polish error
+- [x] 4.2 Google sign-in on the PR preview lands on `/` and sign-out returns to `/auth/signin`
+- [x] 4.3 Cancelling Google consent returns to `/auth/signin` with the Polish error
 - [ ] 4.4 Production Google sign-in works for the existing Gmail and creates a new user for a second account
