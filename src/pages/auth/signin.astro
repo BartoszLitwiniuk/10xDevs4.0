@@ -2,8 +2,9 @@
 import Layout from "@/layouts/Layout.astro";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton.astro";
 import { ServerError } from "@/components/auth/ServerError";
+import { signInErrorMessage } from "@/lib/auth-errors";
 
-const error = Astro.url.searchParams.get("error");
+const error = signInErrorMessage(Astro.url.searchParams.get("error"));
 ---
 
 <Layout title="Zaloguj się — Bartbell">

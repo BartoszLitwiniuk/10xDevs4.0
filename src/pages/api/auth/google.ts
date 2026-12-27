@@ -1,14 +1,13 @@
 import type { APIRoute } from "astro";
 import { createClient } from "@/lib/supabase";
+import { signInErrorPath } from "@/lib/auth-errors";
 
 export const prerender = false;
-
-const SIGN_IN_ERROR = "Logowanie przez Google nie powiodło się. Spróbuj ponownie.";
 
 export const POST: APIRoute = async (context) => {
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`/auth/signin?error=${encodeURIComponent("Logowanie jest chwilowo niedostępne.")}`);
+    return context.redirect(signInErrorPath("unavailable"));
   }
 
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -17,7 +16,7 @@ export const POST: APIRoute = async (context) => {
   });
 
   if (error || !data.url) {
-    return context.redirect(`/auth/signin?error=${encodeURIComponent(SIGN_IN_ERROR)}`);
+    return context.redirect(signInErrorPath("oauth_failed"));
   }
 
   return context.redirect(data.url);

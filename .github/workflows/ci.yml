@@ -43,7 +43,7 @@ jobs:
       - name: Configure secrets for build and local server
         run: |
           source supabase.env
-          printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\n' "$API_URL" "$ANON_KEY" > .env
+          printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\nALLOW_PASSWORD_AUTH=true\n' "$API_URL" "$ANON_KEY" > .env
       - run: npm run build
       # `astro preview` is not supported by @astrojs/vercel, so the smoke test runs against `astro dev`.
       # Never point this job at production Supabase: the smoke test creates accounts.

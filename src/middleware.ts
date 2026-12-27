@@ -1,11 +1,19 @@
 import { defineMiddleware } from "astro:middleware";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase";
 
-const PUBLIC_PATHS = ["/auth/signin", "/auth/callback"];
-const PUBLIC_PREFIXES = ["/api/auth/"];
+// Exact allowlist: any new route (including under /api/auth/) is protected by default.
+const PUBLIC_PATHS = [
+  "/auth/signin",
+  "/auth/callback",
+  "/api/auth/google",
+  "/api/auth/signout",
+  "/api/auth/signin",
+  "/api/auth/signup",
+];
 
 function isPublic(pathname: string): boolean {
-  return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return PUBLIC_PATHS.includes(pathname);
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -14,7 +22,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (supabase) {
     const {
       data: { user },
+      error,
     } = await supabase.auth.getUser();
+    // A missing session is normal for anonymous requests; anything else (Auth outage, network) is logged.
+    if (error && !isAuthSessionMissingError(error)) {
+      console.error("supabase.auth.getUser failed", error.name, error.status);
+    }
     context.locals.user = user ?? null;
   } else {
     context.locals.user = null;
