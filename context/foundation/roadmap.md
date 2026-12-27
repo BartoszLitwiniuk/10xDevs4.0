@@ -3,7 +3,7 @@ project: Bartbell
 version: 1
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -41,7 +41,7 @@ Osoby trenujące na siłowni dostają co 6–8 tygodni nowy plan jako luźny tek
 
 | ID   | Change ID              | Outcome (user can …)                                                                 | Prerequisites | PRD refs                           | Status   |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------- | -------- |
-| S-01 | google-sign-in         | zalogować się kontem Google (pierwsze logowanie zakłada konto); bez logowania widzi tylko ekran logowania | —             | FR-001, Access Control             | ready    |
+| S-01 | google-sign-in         | zalogować się kontem Google (pierwsze logowanie zakłada konto); bez logowania widzi tylko ekran logowania | —             | FR-001, Access Control             | in-progress |
 | S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | ready    |
 | S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | proposed |
 | S-04 | previous-result-hints  | zobaczyć wyszarzony wynik z poprzedniego treningu i wybrać podpowiedziany ciężar oraz powtórzenia | S-03          | US-01, FR-009, FR-010              | proposed |
@@ -88,7 +88,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
   - Co z istniejącymi kontami e-mail/hasło (w tym kontem utworzonym na produkcji 2026-12-20) i z formularzami z szablonu — usunąć czy zostawić obok? — Owner: user. Block: no.
   - Konfiguracja klienta OAuth w Google Cloud oraz dostawcy Google w Supabase (produkcja + adresy preview) — Owner: user. Block: no.
 - **Risk:** Konfiguracja OAuth leży po stronie konsol zewnętrznych (Google, Supabase), więc idzie równolegle z importem, żeby nie zatrzymać głównej ścieżki.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-02: Import planu z tekstu
 

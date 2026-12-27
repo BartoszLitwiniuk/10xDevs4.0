@@ -1,8 +1,26 @@
 ---
-import Welcome from "@/components/Welcome.astro";
 import Layout from "@/layouts/Layout.astro";
+
+const { user } = Astro.locals;
 ---
 
-<Layout>
-  <Welcome />
+<Layout title="Bartbell">
+  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
+      <h1 class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
+        Bartbell
+      </h1>
+      <p class="mb-6 text-center text-sm text-blue-100/80">
+        Zalogowano jako <span class="font-semibold break-all text-white">{user?.email}</span>
+      </p>
+      <form method="POST" action="/api/auth/signout">
+        <button
+          type="submit"
+          class="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium transition-colors hover:bg-white/20"
+        >
+          Wyloguj
+        </button>
+      </form>
+    </div>
+  </div>
 </Layout>

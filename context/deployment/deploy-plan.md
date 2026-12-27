@@ -114,6 +114,7 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Deploy path | Vercel Git integration with `BartoszLitwiniuk/10xDevs4.0` (public repo): every PR gets a preview, merge to `main` deploys production. `main` is protected: PR required (0 approvals), required checks `ci` + `smoke` (strict), no force-push or deletion, `enforce_admins: false` |
 | Supabase region | `eu-central-1` (Frankfurt), the same region as the Vercel functions (`fra1`) |
 | Sign-in check | 2026-12-20: user created an account, signed in, `/dashboard` renders on production |
+| Auth providers (production Supabase) | Since 2026-12-27 (change `google-sign-in`): **Google only**. The Google OAuth client lives in Google Cloud and its credentials are only in the Supabase dashboard. The Email provider is **disabled**; the password API works only against local Supabase (CI smoke, local dev). Redirect URLs: `https://bartbell.vercel.app/**`, `https://bartbell-*-bartbell.vercel.app/**`, `https://bartbell-git-*-bartbell.vercel.app/**` |
 
 ### Deviation from plan
 

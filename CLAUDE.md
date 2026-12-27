@@ -27,9 +27,12 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 ### Auth flow
 
 - `src/lib/supabase.ts` — cookie-based SSR client; reads `SUPABASE_URL`/`SUPABASE_KEY` from `astro:env/server` (schema in `astro.config.mjs`).
-- `src/middleware.ts` — sets `context.locals.user` on every request; redirects anonymous users away from `PROTECTED_ROUTES`.
+- Sign-in UI is Google-only: `/auth/signin` posts to `POST /api/auth/google` (302 to Supabase authorize URL); `GET /auth/callback` exchanges the code and redirects to `/`.
+- `src/middleware.ts` — sets `context.locals.user` on every request; everything is protected except the public allowlist (`/auth/signin`, `/auth/callback`, prefix `/api/auth/`). Anonymous pages → 302 `/auth/signin`; anonymous `/api/*` → 401 JSON; signed-in `/auth/signin` → 302 `/`.
+- `/` (`src/pages/index.astro`) is the protected start page.
+- Password API (`POST /api/auth/signup|signin`) has no UI and exists for CI/local smoke only; production Supabase has the Email provider disabled.
 - Without `SUPABASE_URL`/`SUPABASE_KEY`, `createClient` returns `null`: the app still runs, every request is anonymous and protected routes redirect to `/auth/signin`.
-- Auth endpoints/pages: `src/pages/api/auth/`, `src/pages/auth/`; protected page example: `src/pages/dashboard.astro`.
+- Auth endpoints/pages: `src/pages/api/auth/`, `src/pages/auth/`.
 
 ### Key conventions
 
