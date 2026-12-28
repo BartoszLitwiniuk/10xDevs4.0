@@ -412,15 +412,15 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 #### Automated
 
-- [x] 4.1 Type checking passes: `npx astro check`
-- [x] 4.2 Linting passes: `npm run lint`
-- [x] 4.3 Build passes: `npm run build`
-- [x] 4.4 Smoke test passes locally and in CI: `npm run smoke`
-- [x] 4.5 Vercel lists `OPENAI_API_KEY` for Production and Preview
+- [x] 4.1 Type checking passes: `npx astro check` — b2e2fcc
+- [x] 4.2 Linting passes: `npm run lint` — b2e2fcc
+- [x] 4.3 Build passes: `npm run build` — b2e2fcc
+- [x] 4.4 Smoke test passes locally and in CI: `npm run smoke` — b2e2fcc
+- [x] 4.5 Vercel lists `OPENAI_API_KEY` for Production and Preview — b2e2fcc
 
 #### Manual
 
-- [ ] 4.6 Phone-sized preview: paste real plan, see days, unrecognized lines and exercises within 60 s
-- [ ] 4.7 New plan is listed on `/` by today's date and reopens
-- [ ] 4.8 Second account sees no plans and gets 404 on the first account's URLs
-- [ ] 4.9 Non-plan paste shows the no-exercises error, keeps the text, creates no plan
+- [x] 4.6 Phone-sized preview: paste real plan, see days, unrecognized lines and exercises within 60 s — b2e2fcc
+- [x] 4.7 New plan is listed on `/` by today's date and reopens — b2e2fcc
+- [x] 4.8 Second account sees no plans and gets 404 on the first account's URLs — b2e2fcc
+- [x] 4.9 Non-plan paste shows the no-exercises error, keeps the text, creates no plan — b2e2fcc
