@@ -55,6 +55,7 @@ npm run dev
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
 - `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
+- `npm run parse-check` - Manual check of the plan parser on fixture plans (calls OpenAI, costs money, not run in CI); put real coach plans in the gitignored `scripts/fixtures/plans/local/`
 
 ## Project Structure
 
@@ -111,7 +112,7 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+`npx supabase start` applies the migrations in `supabase/migrations/` to the local database (`npx supabase db reset` re-applies them). For the hosted project, run `npx supabase db push` only after approval, and before merging code that needs the new schema.
 
 ### Using a cloud Supabase project instead
 
@@ -126,6 +127,10 @@ If you prefer to use a hosted Supabase project, add these variables to your `.en
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_KEY=<anon-key>
 ```
+
+### OpenAI API key (plan import)
+
+Plan import parses the pasted text with an OpenAI model. Set `OPENAI_API_KEY` in `.env` (and in Vercel). It is optional: without it the app runs, but `POST /api/plans/import` returns `503` with code `import_unavailable`.
 
 ### Email confirmation in local development
 
@@ -165,7 +170,7 @@ npx vercel --prod   # production deployment
 npx vercel rollback # back to the previous production deployment
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_KEY` in the Vercel project for Production and Preview with `npx vercel env add <NAME> <environment>`. Env changes apply only to new deployments. See `context/foundation/infrastructure.md` and `context/deployment/deploy-plan.md`.
+Set `SUPABASE_URL`, `SUPABASE_KEY` and `OPENAI_API_KEY` in the Vercel project for Production and Preview with `npx vercel env add <NAME> <environment>`. Env changes apply only to new deployments. See `context/foundation/infrastructure.md` and `context/deployment/deploy-plan.md`.
 
 ## Smoke test
 

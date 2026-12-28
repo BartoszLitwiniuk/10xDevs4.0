@@ -30,3 +30,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# real coach plans for npm run parse-check (repo is public)
+scripts/fixtures/plans/local/

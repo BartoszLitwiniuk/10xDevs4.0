@@ -3,7 +3,7 @@ project: Bartbell
 version: 1
 status: draft
 created: 2026-12-21
-updated: 2026-12-27
+updated: 2026-12-28
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -42,7 +42,7 @@ Osoby trenujące na siłowni dostają co 6–8 tygodni nowy plan jako luźny tek
 | ID   | Change ID              | Outcome (user can …)                                                                 | Prerequisites | PRD refs                           | Status   |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------- | -------- |
 | S-01 | google-sign-in         | zalogować się kontem Google (pierwsze logowanie zakłada konto); bez logowania widzi tylko ekran logowania | —             | FR-001, Access Control             | done |
-| S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | ready    |
+| S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | in-progress |
 | S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | proposed |
 | S-04 | previous-result-hints  | zobaczyć wyszarzony wynik z poprzedniego treningu i wybrać podpowiedziany ciężar oraz powtórzenia | S-03          | US-01, FR-009, FR-010              | proposed |
 | S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | proposed |
@@ -102,7 +102,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
   - Który dostawca i model wykonuje zamianę tekstu na strukturę, przy jakim koszcie, i czy mieści się w < 60 s na prawdziwym planie (`tech-stack.md` każe to sprawdzić w pierwszym kamieniu milowym) — Owner: user. Block: no.
   - Jak rejestrować nieudane importy, skoro logi produkcyjne żyją 1 h (rejestr ryzyk `infrastructure.md`) — Owner: user. Block: no.
 - **Risk:** Najbardziej ryzykowne założenie produktu — że luźny tekst da się wiarygodnie zamienić na strukturę — jest sprawdzane jako pierwsze, bo od tego zależą S-03 do S-06.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-03: Zapis serii w trakcie treningu
 
@@ -154,6 +154,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
 - **Unknowns:**
   - Jak edycja struktury (np. usunięcie ćwiczenia) wpływa na zapisaną historię i jak odrzucać niepoprawną strukturę (kontrargument przy FR-006)? — Owner: user. Block: no.
 - **Risk:** Jedyna droga naprawy importu; jeśli S-03 już istnieje, edycja musi chronić zapisane serie.
+- **Note (impl-review plan-import F2):** `create_plan` validates plan shape only in TS; when S-06 adds raw editing, add DB-side validation (≥1 day, ≥1 exercise per day, name lengths) shared by import and edit.
 - **Status:** proposed
 
 ## Backlog Handoff

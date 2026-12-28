@@ -107,8 +107,9 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Production URL | https://bartbell.vercel.app |
 | First deployment | `bartbell-5c78esxz2-bartbell.vercel.app` (CLI deploy from branch `chore/vercel-deploy`, commit `4f626ae`) |
 | Function region | `fra1` (confirmed by `vercel inspect`: `λ _render [fra1]`) |
-| Env vars (Production) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret) |
-| Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY` (Secret), same Supabase project as production |
+| Env vars (Production) | `SUPABASE_URL`, `SUPABASE_KEY`, `OPENAI_API_KEY` (Secret; `OPENAI_API_KEY` added 2026-12-28 for plan import) |
+| Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY`, `OPENAI_API_KEY` (Secret), same Supabase project as production |
+| Database migrations (production Supabase) | `20261228120000_plan_import` applied 2026-12-28 with `npx supabase db push` (change `plan-import`): `plans`, `plan_days`, `plan_exercises`, `import_failures`, `create_plan` |
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
 | Current production | `bartbell-lyzf5bwjg-bartbell.vercel.app`: the first deployment from `main` via Vercel Git (merge of PR #1, `978e4f2`), region `fra1` |
 | Deploy path | Vercel Git integration with `BartoszLitwiniuk/10xDevs4.0` (public repo): every PR gets a preview, merge to `main` deploys production. `main` is protected: PR required (0 approvals), required checks `ci` + `smoke` (strict), no force-push or deletion, `enforce_admins: false` |

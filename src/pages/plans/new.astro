@@ -1,0 +1,21 @@
+---
+import { ArrowLeft } from "lucide-react";
+import Layout from "@/layouts/Layout.astro";
+import { ImportPlanForm } from "@/components/plans/ImportPlanForm";
+import { MAX_INPUT_CHARS } from "@/lib/services/plan-parser";
+---
+
+<Layout title="Dodaj plan — Bartbell">
+  <div class="bg-cosmic min-h-screen p-4 text-white">
+    <main class="mx-auto flex w-full max-w-md flex-col gap-6 py-4">
+      <a href="/" class="flex min-h-12 w-fit items-center gap-2 text-sm text-blue-100/80 hover:text-white">
+        <ArrowLeft className="size-4" />
+        Twoje plany
+      </a>
+      <h1 class="text-2xl font-bold">Dodaj plan</h1>
+      <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-xl">
+        <ImportPlanForm client:load maxChars={MAX_INPUT_CHARS} />
+      </div>
+    </main>
+  </div>
+</Layout>

@@ -1,0 +1,49 @@
+---
+import { ArrowLeft, ChevronRight } from "lucide-react";
+import Layout from "@/layouts/Layout.astro";
+import { createClient } from "@/lib/supabase";
+import { getPlan } from "@/lib/services/plans";
+
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+const plan = supabase && Astro.params.id ? await getPlan(supabase, Astro.params.id) : null;
+if (!plan) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<Layout title={`Plan ${plan.name} — Bartbell`}>
+  <div class="bg-cosmic min-h-screen p-4 text-white">
+    <main class="mx-auto flex w-full max-w-md flex-col gap-6 py-4">
+      <a href="/" class="flex min-h-12 w-fit items-center gap-2 text-sm text-blue-100/80 hover:text-white">
+        <ArrowLeft className="size-4" />
+        Twoje plany
+      </a>
+      <h1 class="text-2xl font-bold break-words">{plan.name}</h1>
+
+      <ul class="flex flex-col gap-3">
+        {plan.days.map((day) => (
+          <li>
+            <a
+              href={`/plans/${plan.id}/days/${day.id}`}
+              class="flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/10 px-5 text-lg font-semibold backdrop-blur-xl transition-colors hover:bg-white/20"
+            >
+              <span class="break-words">{day.name}</span>
+              <ChevronRight className="size-5 shrink-0 text-blue-100/60" />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {plan.unrecognized_lines.length > 0 && (
+        <section class="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-blue-100/60">
+          <h2 class="mb-2 font-medium">Nierozpoznane linie ({plan.unrecognized_lines.length})</h2>
+          <ul class="flex flex-col gap-1">
+            {plan.unrecognized_lines.map((line) => (
+              <li class="break-words whitespace-pre-wrap">{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  </div>
+</Layout>
