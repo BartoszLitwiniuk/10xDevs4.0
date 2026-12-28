@@ -381,32 +381,32 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 #### Automated
 
-- [x] 2.1 Dependency installs and the project builds: `npm run build`
-- [x] 2.2 Type checking passes: `npx astro check`
-- [x] 2.3 Linting passes: `npm run lint`
-- [x] 2.4 Script parses the synthetic sample successfully under 50 s: `npm run parse-check -- scripts/fixtures/plans/sample.txt`
+- [x] 2.1 Dependency installs and the project builds: `npm run build` — 602ff2b
+- [x] 2.2 Type checking passes: `npx astro check` — 602ff2b
+- [x] 2.3 Linting passes: `npm run lint` — 602ff2b
+- [x] 2.4 Script parses the synthetic sample successfully under 50 s: `npm run parse-check -- scripts/fixtures/plans/sample.txt` — 602ff2b
 
 #### Manual
 
-- [x] 2.5 Real coach plans parse under 50 s with structure matching the source
-- [x] 2.6 Unrecognized list holds only non-exercise, non-header lines
-- [x] 2.7 Chosen parser effort recorded in the Phase 2 block
+- [x] 2.5 Real coach plans parse under 50 s with structure matching the source — 602ff2b
+- [x] 2.6 Unrecognized list holds only non-exercise, non-header lines — 602ff2b
+- [x] 2.7 Chosen parser effort recorded in the Phase 2 block — 602ff2b
 
 ### Phase 3: Import endpoint
 
 #### Automated
 
-- [ ] 3.1 Type checking passes: `npx astro check`
-- [ ] 3.2 Linting passes: `npm run lint`
-- [ ] 3.3 Build passes: `npm run build`
-- [ ] 3.4 Smoke test passes against local server with local Supabase: `npm run smoke`
+- [x] 3.1 Type checking passes: `npx astro check`
+- [x] 3.2 Linting passes: `npm run lint`
+- [x] 3.3 Build passes: `npm run build`
+- [x] 3.4 Smoke test passes against local server with local Supabase: `npm run smoke`
 
 #### Manual
 
-- [ ] 3.5 Sample import returns 201 and rows match in Studio
-- [ ] 3.6 Non-plan text returns 422, saves nothing, logs one failure row without text
-- [ ] 3.7 Missing OpenAI key returns 503 import_unavailable
-- [ ] 3.8 Text over 10 000 characters returns 400 without a model call
+- [x] 3.5 Sample import returns 201 and rows match in Studio
+- [x] 3.6 Non-plan text returns 422, saves nothing, logs one failure row without text
+- [x] 3.7 Missing OpenAI key returns 503 import_unavailable
+- [x] 3.8 Text over 10 000 characters returns 400 without a model call
 
 ### Phase 4: UI and deploy
 
