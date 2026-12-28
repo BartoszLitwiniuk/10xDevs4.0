@@ -1,0 +1,45 @@
+---
+import { ArrowLeft } from "lucide-react";
+import Layout from "@/layouts/Layout.astro";
+import { createClient } from "@/lib/supabase";
+import { getPlanDay } from "@/lib/services/plans";
+import type { TargetSet } from "@/types";
+
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+const { id, dayId } = Astro.params;
+const day = supabase && id && dayId ? await getPlanDay(supabase, id, dayId) : null;
+if (!day) {
+  return new Response(null, { status: 404 });
+}
+
+/** "15 · 12 · 10 · 8"; "4 × ?" when no set has a number; "?" for each unknown set otherwise. */
+function formatTargetSets(sets: TargetSet[]): string {
+  if (sets.every((set) => set.reps === null)) return `${sets.length} × ?`;
+  return sets.map((set) => (set.reps === null ? "?" : String(set.reps))).join(" · ");
+}
+---
+
+<Layout title={`${day.name} — Bartbell`}>
+  <div class="bg-cosmic min-h-screen p-4 text-white">
+    <main class="mx-auto flex w-full max-w-md flex-col gap-6 py-4">
+      <a
+        href={`/plans/${day.plan_id}`}
+        class="flex min-h-12 w-fit items-center gap-2 text-sm text-blue-100/80 hover:text-white"
+      >
+        <ArrowLeft className="size-4" />
+        Plan {day.plan_name}
+      </a>
+      <h1 class="text-2xl font-bold break-words">{day.name}</h1>
+
+      <ol class="flex flex-col gap-3">
+        {day.exercises.map((exercise) => (
+          <li class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-xl">
+            <p class="font-semibold break-words">{exercise.name}</p>
+            <p class="mt-1 text-lg text-blue-100">{formatTargetSets(exercise.target_sets)}</p>
+            {exercise.note && <p class="mt-1 text-sm break-words text-blue-100/60">{exercise.note}</p>}
+          </li>
+        ))}
+      </ol>
+    </main>
+  </div>
+</Layout>

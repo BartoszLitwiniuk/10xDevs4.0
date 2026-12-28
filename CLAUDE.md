@@ -16,6 +16,7 @@ Bartbell: mobile-first web app that turns pasted text gym plans into clickable w
 - `npm run build` — production build; the first build on a fresh `node_modules` can fail in Vite dependency optimization — rerun once
 - `npm run lint` — ESLint with type-checked rules
 - `npm run smoke` — auth-flow smoke test against a running server (`BASE_URL`); run after dependency upgrades
+- `npm run parse-check` — manual plan-parser check against OpenAI (costs money, never in CI); real coach plans go in gitignored `scripts/fixtures/plans/local/`
 - Other scripts (`lint:fix`, `format`): @package.json
 
 Pre-commit: husky + lint-staged (`lint-staged` in @package.json).
@@ -40,7 +41,7 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 - **Tailwind classes**: merge conditional classes with `cn()` from `@/lib/utils`; never concatenate class strings.
 - **shadcn/ui**: `src/components/ui/`; add with `npx shadcn@latest add [name]`.
 - **API routes**: use uppercase `GET`, `POST` exports; validate input with zod imported from `astro/zod` (zod is not a direct dependency).
-- **Supabase migrations**: `supabase/migrations/YYYYMMDDHHmmss_short_description.sql`.
+- **Supabase migrations**: `supabase/migrations/YYYYMMDDHHmmss_short_description.sql`. Apply to hosted Supabase with `npx supabase db push` only after approval, and before merging code that needs them.
 - **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.
 - **Services/helpers** go in `src/lib/` (or `src/lib/services/` for extracted business logic).
 - **Shared types** (entities, DTOs) go in `src/types.ts`.
@@ -48,6 +49,7 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 ### Environment
 
 - Env vars: copy `.env.example` to `.env`, or `npx vercel env pull .env.local` (linked project). Runtime values live in Vercel project env (Production / Preview), not in GitHub secrets.
+- `OPENAI_API_KEY` (plan import parser) is optional: without it `POST /api/plans/import` returns 503 `import_unavailable`.
 - Local Supabase: `npx supabase start` (requires Docker)
 - Deploy: merge a PR to `main` → Vercel Git integration deploys production; PRs get preview URLs. Manual: `npx vercel` (preview), `npx vercel --prod`; rollback: `npx vercel rollback`. `astro preview` does not work with the Vercel adapter.
 

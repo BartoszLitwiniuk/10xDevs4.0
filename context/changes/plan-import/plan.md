@@ -396,27 +396,27 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 #### Automated
 
-- [x] 3.1 Type checking passes: `npx astro check`
-- [x] 3.2 Linting passes: `npm run lint`
-- [x] 3.3 Build passes: `npm run build`
-- [x] 3.4 Smoke test passes against local server with local Supabase: `npm run smoke`
+- [x] 3.1 Type checking passes: `npx astro check` — 9436769
+- [x] 3.2 Linting passes: `npm run lint` — 9436769
+- [x] 3.3 Build passes: `npm run build` — 9436769
+- [x] 3.4 Smoke test passes against local server with local Supabase: `npm run smoke` — 9436769
 
 #### Manual
 
-- [x] 3.5 Sample import returns 201 and rows match in Studio
-- [x] 3.6 Non-plan text returns 422, saves nothing, logs one failure row without text
-- [x] 3.7 Missing OpenAI key returns 503 import_unavailable
-- [x] 3.8 Text over 10 000 characters returns 400 without a model call
+- [x] 3.5 Sample import returns 201 and rows match in Studio — 9436769
+- [x] 3.6 Non-plan text returns 422, saves nothing, logs one failure row without text — 9436769
+- [x] 3.7 Missing OpenAI key returns 503 import_unavailable — 9436769
+- [x] 3.8 Text over 10 000 characters returns 400 without a model call — 9436769
 
 ### Phase 4: UI and deploy
 
 #### Automated
 
-- [ ] 4.1 Type checking passes: `npx astro check`
-- [ ] 4.2 Linting passes: `npm run lint`
-- [ ] 4.3 Build passes: `npm run build`
-- [ ] 4.4 Smoke test passes locally and in CI: `npm run smoke`
-- [ ] 4.5 Vercel lists `OPENAI_API_KEY` for Production and Preview
+- [x] 4.1 Type checking passes: `npx astro check`
+- [x] 4.2 Linting passes: `npm run lint`
+- [x] 4.3 Build passes: `npm run build`
+- [x] 4.4 Smoke test passes locally and in CI: `npm run smoke`
+- [x] 4.5 Vercel lists `OPENAI_API_KEY` for Production and Preview
 
 #### Manual
 

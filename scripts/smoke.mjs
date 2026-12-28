@@ -79,6 +79,7 @@ const steps = [
     () => request("/api/plans/import", { method: "POST", json: { text: "   " } }),
     { status: 400, errorCode: "validation_error" },
   ],
+  ["new plan page renders for signed-in user", () => request("/plans/new"), { status: 200 }],
   ["signin page redirects signed-in user", () => request("/auth/signin"), { status: 302, locationExact: "/" }],
   [
     "signout clears session",
