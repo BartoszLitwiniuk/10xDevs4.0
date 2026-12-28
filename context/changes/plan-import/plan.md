@@ -2,7 +2,7 @@
 
 ## Overview
 
-Roadmap slice S-02 (milestone M-1). A signed-in user pastes a coach's text plan; Claude Haiku 5.5 turns it into a structured plan (days → exercises → target sets) plus a list of unrecognized lines; the plan is saved at once (no preview, per FR-003) and the user can open the plan, see its days and the unrecognized lines (FR-004), and open a day to see its exercises (FR-008). Import must finish in < 60 s (PRD NFR). This slice also introduces the app's first database tables, which S-03…S-06 build on.
+Roadmap slice S-02 (milestone M-1). A signed-in user pastes a coach's text plan; OpenAI `gpt-6-luna` turns it into a structured plan (days → exercises → target sets) plus a list of unrecognized lines; the plan is saved at once (no preview, per FR-003) and the user can open the plan, see its days and the unrecognized lines (FR-004), and open a day to see its exercises (FR-008). Import must finish in < 60 s (PRD NFR). This slice also introduces the app's first database tables, which S-03…S-06 build on.
 
 ## Current State Analysis
 
@@ -12,7 +12,7 @@ Roadmap slice S-02 (milestone M-1). A signed-in user pastes a coach's text plan;
 - **Pages**: `/` is a protected Polish start screen with e-mail and "Wyloguj" (`src/pages/index.astro`); styling uses the `bg-cosmic` card look and `Layout.astro`.
 - **No LLM integration** and no API key. Vercel functions already allow 60 s (`astro.config.mjs:16`, `adapter: vercel({ maxDuration: 60 })`), region `fra1`, Supabase in Frankfurt (`context/deployment/deploy-plan.md`).
 - **Env schema**: `astro:env/server` with optional secrets (`astro.config.mjs:17-24`).
-- **zod**: not a direct dependency; `astro/zod` re-exports zod 4.6.7 (hoisted `node_modules/zod`). `@anthropic-ai/sdk` (1.25.0) peers on `zod ^3.25 || ^4`, so its `zodOutputFormat` helper works with schemas built from `astro/zod`.
+- **zod**: not a direct dependency; `astro/zod` re-exports zod 4.6.7 (hoisted `node_modules/zod`). `openai` (7.82.1) peers on `zod ^3.25 || ^4.0`, so its `zodTextFormat` helper works with schemas built from `astro/zod`.
 - **Lessons**: JSON API errors must be `{ error: { code, message } }` with snake_case `code` (`context/foundation/lessons.md`).
 - **No test runner**; `npm run smoke` is the only automated test (`scripts/smoke.mjs`).
 
@@ -29,9 +29,9 @@ Roadmap slice S-02 (milestone M-1). A signed-in user pastes a coach's text plan;
 ### Key Discoveries:
 
 - New routes are protected automatically — no middleware change needed (`src/middleware.ts:6-17`).
-- `createClient` returning `null` is the existing "service unavailable" pattern to mirror for a missing `ANTHROPIC_API_KEY` (`src/lib/supabase.ts:5-8`, `src/pages/api/auth/google.ts:9-11`).
+- `createClient` returning `null` is the existing "service unavailable" pattern to mirror for a missing `OPENAI_API_KEY` (`src/lib/supabase.ts:5-8`, `src/pages/api/auth/google.ts:9-11`).
 - 401 JSON shape already follows the lesson (`src/middleware.ts:50`); new endpoint errors use the same shape.
-- Claude Haiku 5.5 (`claude-haiku-5-5`): adaptive thinking on by default, effort default `medium`, no server-side refusal `fallbacks`, no assistant prefill; structured output via `client.messages.parse({ output_config: { format: zodOutputFormat(schema) } })` returning `parsed_output` (null if parsing failed).
+- OpenAI `gpt-6-luna` (cheapest tier, $0.10 / $0.50 per MTok) is a reasoning model with effort `none | low | medium | high | xhigh | max`. Structured output uses the Responses API: `client.responses.parse({ model, instructions, input, text: { format: zodTextFormat(schema, name) } })` with the result in `output_parsed`. A refusal arrives as an output content part `{ type: "refusal" }`; truncation or filtering shows as `status: "incomplete"` with `incomplete_details.reason` (`max_output_tokens` | `content_filter`) (developers.openai.com docs, read 2026-12-28). Provider switched from Claude Haiku 5.5 to OpenAI at the user's request during Phase 2 implementation.
 - Node 26 strips TypeScript types natively, so a plain `.mjs` script can import the parser `.ts` module directly if that module uses only erasable syntax and package imports.
 
 ## What We're NOT Doing
@@ -50,7 +50,7 @@ Roadmap slice S-02 (milestone M-1). A signed-in user pastes a coach's text plan;
 Bottom-up, each phase independently verifiable:
 
 1. Schema first, so the save path (one transactional RPC) and RLS can be checked with SQL before any app code exists.
-2. Parser as a pure service taking an `Anthropic` client and text, returning a discriminated result; measured on real plans by a manual script before it is wired to HTTP.
+2. Parser as a pure service taking an `OpenAI` client and text, returning a discriminated result; measured on real plans by a manual script before it is wired to HTTP.
 3. A thin JSON endpoint composing validation → availability → parse → save, with failure logging.
 4. Server-rendered Astro pages for reading, one React island for the import form, then deploy configuration and docs.
 
@@ -60,7 +60,7 @@ Validation is layered: the model is constrained by structured output, then the r
 
 **Parser module must stay Node-importable.** `src/lib/services/plan-parser.ts` is imported both by the Astro endpoint and by `scripts/parse-check.mjs` running under plain Node 26 type stripping. It must use only erasable TypeScript (no `enum`, no parameter properties, `import type` for type-only imports), no `@/` path aliases and no `astro:env` — the API key and client are passed in by the caller.
 
-**Deploy ordering.** The migration must be applied to the hosted Supabase project before the code that calls `create_plan` reaches production; previews share the production database (`deploy-plan.md`), so apply it before the PR's preview is tested. `ANTHROPIC_API_KEY` must be set in Vercel Production and Preview before testing the preview.
+**Deploy ordering.** The migration must be applied to the hosted Supabase project before the code that calls `create_plan` reaches production; previews share the production database (`deploy-plan.md`), so apply it before the PR's preview is tested. `OPENAI_API_KEY` must be set in Vercel Production and Preview before testing the preview.
 
 **Time budget.** The Vercel function is capped at 60 s. The model call gets a hard SDK timeout of 50 s (leaving room for auth, RPC and failure logging); on timeout the endpoint returns `model_timeout` rather than letting Vercel kill the function without a failure row.
 
@@ -122,7 +122,7 @@ Create the plan tables, the failure log, RLS policies and the transactional `cre
 
 ### Overview
 
-Add the Anthropic SDK and key, implement the parser service with Claude Haiku 5.5 structured output and TypeScript post-validation, and a manual script that measures it on real plans.
+Add the OpenAI SDK and key, implement the parser service with `gpt-6-luna` structured output and TypeScript post-validation, and a manual script that measures it on real plans.
 
 ### Changes Required:
 
@@ -130,9 +130,9 @@ Add the Anthropic SDK and key, implement the parser service with Claude Haiku 5.
 
 **Files**: `package.json`, `astro.config.mjs`, `.env.example`
 
-**Intent**: Make the Claude API available server-side with a key that is optional, like the Supabase vars, so the app still runs without it.
+**Intent**: Make the OpenAI API available server-side with a key that is optional, like the Supabase vars, so the app still runs without it.
 
-**Contract**: `npm install @anthropic-ai/sdk`. `env.schema.ANTHROPIC_API_KEY: envField.string({ context: "server", access: "secret", optional: true })`. `.env.example` gains `ANTHROPIC_API_KEY=###` with a one-line comment.
+**Contract**: `npm install openai` (and `npm uninstall @anthropic-ai/sdk`, installed before the provider switch). `env.schema.OPENAI_API_KEY: envField.string({ context: "server", access: "secret", optional: true })`. `.env.example` gains `OPENAI_API_KEY=###` with a one-line comment.
 
 #### 2. Parser service
 
@@ -141,12 +141,12 @@ Add the Anthropic SDK and key, implement the parser service with Claude Haiku 5.
 **Intent**: Turn pasted plan text into a validated `ParsedPlan` or a typed failure, so the endpoint and the script share exactly one implementation.
 
 **Contract**:
-- Exports `PARSER_MODEL = "claude-haiku-5-5"`, `PARSER_EFFORT` (start `"low"`; raise to `"medium"` only if the fixture run shows wrong sets/reps), `MAX_INPUT_CHARS = 10_000`.
-- `parsePlanText(client: Anthropic, text: string): Promise<ParseResult>` where `ParseResult = { ok: true; plan: ParsedPlan; durationMs: number } | { ok: false; code: ParseFailureCode; durationMs: number }` and `ParseFailureCode = "model_timeout" | "model_refused" | "invalid_output" | "model_error" | "no_exercises_found"`.
-- Calls `client.messages.parse` with `model: PARSER_MODEL`, `max_tokens: 16000`, `output_config: { effort: PARSER_EFFORT, format: zodOutputFormat(ModelOutputSchema) }`, request options `{ timeout: 50_000, maxRetries: 0 }`. No `temperature`, no prefill.
+- Exports `PARSER_MODEL = "gpt-6-luna"`, `PARSER_EFFORT` (start `"low"`; raise to `"medium"` only if the fixture run shows wrong sets/reps), `MAX_INPUT_CHARS = 10_000`.
+- `parsePlanText(client: OpenAI, text: string): Promise<ParseResult>` where `ParseResult = { ok: true; plan: ParsedPlan; durationMs: number } | { ok: false; code: ParseFailureCode; durationMs: number }` and `ParseFailureCode = "model_timeout" | "model_refused" | "invalid_output" | "model_error" | "no_exercises_found"`.
+- Calls `client.responses.parse` with `model: PARSER_MODEL`, `instructions: SYSTEM_PROMPT`, `input` = the wrapped plan text, `reasoning: { effort: PARSER_EFFORT }`, `max_output_tokens: 16000`, `text: { format: zodTextFormat(ModelOutputSchema, "training_plan") }`, request options `{ timeout: 50_000, maxRetries: 0 }`. No `temperature`. Verify parameter names against the installed SDK types.
 - `ModelOutputSchema` (from `astro/zod`): `{ days: [{ header: string | null, exercises: [{ name: string, target_sets: [{ reps: int | null }], note: string | null }] }], unrecognized_lines: string[] }`.
 - System prompt (stable, English instructions, Polish examples) encodes the business rules: one line = one exercise; `15,12,10,8` → 4 sets with those reps; `4x15` → 4 sets of 15; a rep range `8-10` → reps = lower bound and the range kept in `note`; a verbal scheme ("4 równe serie blisko upadku") → that many sets with `reps: null` and the description in `note`; a line naming an exercise without a scheme → still at least one set; never invent or change numbers; garbled/emoji day headers start a new day (`header` = cleaned text, or `null` if nothing usable); blank lines ignored; any other non-empty line that is neither a day header nor an exercise goes verbatim into `unrecognized_lines`. Plan text goes in the user message inside `<plan>` tags and is treated as data.
-- Outcome mapping: `stop_reason === "refusal"` → `model_refused`; `parsed_output === null` or `stop_reason === "max_tokens"` → `invalid_output`; `Anthropic.APIConnectionTimeoutError` → `model_timeout`; other SDK errors → `model_error`.
+- Outcome mapping: a `refusal` content part, or `status: "incomplete"` with reason `content_filter` → `model_refused`; `output_parsed === null`, unparseable output, or `status: "incomplete"` with reason `max_output_tokens` → `invalid_output`; `OpenAI.APIConnectionTimeoutError` → `model_timeout`; other SDK errors (including missing credentials) → `model_error`.
 - Post-validation/normalization in TS: re-parse with a stricter schema (1–20 sets per exercise, reps integer 1–100 or null, non-empty trimmed names); drop days with zero exercises; name each remaining day `header ?? letter by position` (A, B, C, …); trim and de-duplicate unrecognized lines, drop empties. Zero exercises in total → `no_exercises_found`. Strict re-validation failure → `invalid_output`.
 
 #### 3. Fixtures and measurement script
@@ -158,7 +158,7 @@ Add the Anthropic SDK and key, implement the parser service with Claude Haiku 5.
 **Contract**:
 - `sample.txt`: synthetic 3-day plan covering `15,12,10,8`, `4x15`, a rep range, a verbal scheme, an emoji header, a header-less first day, a blank line and one junk line.
 - `.gitignore` adds `scripts/fixtures/plans/local/`. The user drops 2–3 real plans there as `.txt`.
-- `npm run parse-check -- [files…]` → `node --env-file-if-exists=.env scripts/parse-check.mjs`; defaults to all `.txt` under `scripts/fixtures/plans/` (including `local/`). Uses `new Anthropic()` (picks up `ANTHROPIC_API_KEY` or an `ant auth login` profile). For each file prints: duration, ok/code, day names with exercise counts, each exercise as `name — reps list — note`, and the unrecognized lines. Exits non-zero if any file fails or exceeds 50 s. Not run in CI (costs money, needs a key).
+- `npm run parse-check -- [files…]` → `node --env-file-if-exists=.env scripts/parse-check.mjs`; defaults to all `.txt` under `scripts/fixtures/plans/` (including `local/`). Uses `new OpenAI()` (picks up `OPENAI_API_KEY` from `.env`). For each file prints: duration, ok/code, day names with exercise counts, each exercise as `name — reps list — note`, and the unrecognized lines. Exits non-zero if any file fails or exceeds 50 s. Not run in CI (costs money, needs a key).
 
 ### Success Criteria:
 
@@ -174,6 +174,8 @@ Add the Anthropic SDK and key, implement the parser service with Claude Haiku 5.
 - On 2–3 real coach plans in `scripts/fixtures/plans/local/`, every run finishes under 50 s and the printed structure matches the source: correct day split, every exercise present, set counts and reps unchanged, verbal schemes as `reps: null` + note
 - Lines that are not exercises or headers (rest times, junk) appear in the unrecognized list, and no real exercise line does
 - The chosen `PARSER_EFFORT` is recorded as a note in this Phase 2 block (raised to `medium` only if `low` produced errors)
+
+> **Phase 2 result (2026-12-28):** `PARSER_EFFORT = "low"` kept with `gpt-6-luna`. Synthetic sample 5.7 s; real plans 4.0 s, 8.3 s, 9.0 s, all sets/reps unchanged. Adaptation agreed with the user: a day header with zero exercises is added to `unrecognized_lines` instead of being dropped (FR-004).
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
@@ -206,8 +208,8 @@ Expose the import as `POST /api/plans/import`, composing validation, availabilit
 
 **Contract**: `export const prerender = false`; `POST` with JSON body `{ text: string }`. Order and responses (all errors as `{ error: { code, message } }`, Polish messages):
 1. Body validated with `astro/zod`: trimmed `text` non-empty and ≤ `MAX_INPUT_CHARS` → else `400 validation_error`. Non-JSON body → `400 validation_error`.
-2. Supabase client or `ANTHROPIC_API_KEY` missing → `503 import_unavailable`.
-3. `parsePlanText(new Anthropic({ apiKey }), text)`. Failure → `logImportFailure` then: `no_exercises_found` → `422`; `model_timeout` → `504`; `model_refused`, `invalid_output`, `model_error` → `502` with that code.
+2. Supabase client or `OPENAI_API_KEY` missing → `503 import_unavailable`.
+3. `parsePlanText(new OpenAI({ apiKey }), text)`. Failure → `logImportFailure` then: `no_exercises_found` → `422`; `model_timeout` → `504`; `model_refused`, `invalid_output`, `model_error` → `502` with that code.
 4. `savePlan` error → `logImportFailure({ code: "save_failed" … })` and `500 save_failed`.
 5. Success → `201 { id }`.
 Anonymous requests never reach the handler (middleware 401).
@@ -227,13 +229,13 @@ Anonymous requests never reach the handler (middleware 401).
 - Type checking passes: `npx astro check`
 - Linting passes: `npm run lint`
 - Build passes: `npm run build`
-- Smoke test passes against local server with local Supabase (no Anthropic key needed): `BASE_URL=http://localhost:4321 npm run smoke`
+- Smoke test passes against local server with local Supabase (no OpenAI key needed): `BASE_URL=http://localhost:4321 npm run smoke`
 
 #### Manual Verification:
 
 - Locally with a key, a signed-in `POST /api/plans/import` with `scripts/fixtures/plans/sample.txt` returns `201 { id }` and the rows exist in Studio with the expected days, exercises and unrecognized lines
 - A POST with a shopping list returns `422 no_exercises_found`, saves no plan, and adds one `import_failures` row without plan text
-- With `ANTHROPIC_API_KEY` removed from `.env`, a valid POST returns `503 import_unavailable`
+- With `OPENAI_API_KEY` removed from `.env`, a valid POST returns `503 import_unavailable`
 - A text over 10 000 characters returns `400 validation_error` without a model call
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
@@ -286,7 +288,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 **Contract**:
 - Apply the migration to the hosted Supabase project (user approval required): `! npx supabase link --project-ref <ref>` once, then `! npx supabase db push`.
-- `! npx vercel@69 env add ANTHROPIC_API_KEY production` and `… preview` (entered by the user, never shown in the conversation); agent verifies with `npx vercel@69 env ls` (names only).
+- `! npx vercel@69 env add OPENAI_API_KEY production` and `… preview` (entered by the user, never shown in the conversation); agent verifies with `npx vercel@69 env ls` (names only).
 
 #### 6. Docs
 
@@ -294,7 +296,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 **Intent**: Keep agents and humans aligned with the new env var, migration workflow and script.
 
-**Contract**: Env section mentions `ANTHROPIC_API_KEY` (optional; without it import returns 503); Commands list `npm run parse-check` (manual, costs money); migrations are applied to hosted Supabase with `npx supabase db push` after approval and before merging code that needs them. `deploy-plan.md` "Deployed state": env var rows add `ANTHROPIC_API_KEY` (Production, Preview) and a line noting the first migration date.
+**Contract**: Env section mentions `OPENAI_API_KEY` (optional; without it import returns 503); Commands list `npm run parse-check` (manual, costs money); migrations are applied to hosted Supabase with `npx supabase db push` after approval and before merging code that needs them. `deploy-plan.md` "Deployed state": env var rows add `OPENAI_API_KEY` (Production, Preview) and a line noting the first migration date.
 
 ### Success Criteria:
 
@@ -304,7 +306,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 - Linting passes: `npm run lint`
 - Build passes: `npm run build`
 - Smoke test passes locally and in CI: `BASE_URL=http://localhost:4321 npm run smoke`
-- Vercel lists `ANTHROPIC_API_KEY` for Production and Preview: `npx vercel@69 env ls`
+- Vercel lists `OPENAI_API_KEY` for Production and Preview: `npx vercel@69 env ls`
 
 #### Manual Verification:
 
@@ -326,7 +328,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 ### Integration Tests:
 
 - `npm run smoke` (CI + local): anonymous redirect for `/plans/new`, signed-in `/plans/new` 200, import validation 400 — no model call.
-- `npm run parse-check` (manual): real Haiku 5.5 calls on the synthetic sample and on real plans; reports duration and structure.
+- `npm run parse-check` (manual): real `gpt-6-luna` calls on the synthetic sample and on real plans; reports duration and structure.
 
 ### Manual Testing Steps:
 
@@ -337,9 +339,9 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 ## Performance Considerations
 
-- One model call per import, no retries; 50 s SDK timeout inside the 60 s function limit. Haiku 5.5 at effort `low` is expected to answer a ~30-line plan in seconds; the fixture script is the measurement.
+- One model call per import, no retries; 50 s SDK timeout inside the 60 s function limit. `gpt-6-luna` at effort `low` is expected to answer a ~30-line plan in seconds; the fixture script is the measurement.
 - Save is one RPC round-trip (fra1 → Frankfurt). Reads are one query per page (`plans` with days; `plan_days` with exercises).
-- Cost: Haiku 5.5 at $0.10 / $0.50 per MTok — a fraction of a grosz per import.
+- Cost: `gpt-6-luna` at $0.10 / $0.50 per MTok — a fraction of a grosz per import.
 
 ## Migration Notes
 
@@ -363,32 +365,32 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 #### Automated
 
-- [x] 1.1 Migration applies on a clean local database: `npx supabase db reset`
-- [x] 1.2 Database lint reports no errors: `npx supabase db lint`
-- [x] 1.3 Type checking passes: `npx astro check`
-- [x] 1.4 Linting passes: `npm run lint`
+- [x] 1.1 Migration applies on a clean local database: `npx supabase db reset` — c0634bd
+- [x] 1.2 Database lint reports no errors: `npx supabase db lint` — c0634bd
+- [x] 1.3 Type checking passes: `npx astro check` — c0634bd
+- [x] 1.4 Linting passes: `npm run lint` — c0634bd
 
 #### Manual
 
-- [x] 1.5 User A's `create_plan` creates the plan, days and exercises with the Warsaw-date name
-- [x] 1.6 User B cannot read A's rows or insert a day into A's plan
-- [x] 1.7 Invalid `create_plan` input leaves no partial plan
-- [x] 1.8 `anon` cannot execute `create_plan` or read any table
+- [x] 1.5 User A's `create_plan` creates the plan, days and exercises with the Warsaw-date name — c0634bd
+- [x] 1.6 User B cannot read A's rows or insert a day into A's plan — c0634bd
+- [x] 1.7 Invalid `create_plan` input leaves no partial plan — c0634bd
+- [x] 1.8 `anon` cannot execute `create_plan` or read any table — c0634bd
 
 ### Phase 2: AI parser
 
 #### Automated
 
-- [ ] 2.1 Dependency installs and the project builds: `npm run build`
-- [ ] 2.2 Type checking passes: `npx astro check`
-- [ ] 2.3 Linting passes: `npm run lint`
-- [ ] 2.4 Script parses the synthetic sample successfully under 50 s: `npm run parse-check -- scripts/fixtures/plans/sample.txt`
+- [x] 2.1 Dependency installs and the project builds: `npm run build`
+- [x] 2.2 Type checking passes: `npx astro check`
+- [x] 2.3 Linting passes: `npm run lint`
+- [x] 2.4 Script parses the synthetic sample successfully under 50 s: `npm run parse-check -- scripts/fixtures/plans/sample.txt`
 
 #### Manual
 
-- [ ] 2.5 Real coach plans parse under 50 s with structure matching the source
-- [ ] 2.6 Unrecognized list holds only non-exercise, non-header lines
-- [ ] 2.7 Chosen parser effort recorded in the Phase 2 block
+- [x] 2.5 Real coach plans parse under 50 s with structure matching the source
+- [x] 2.6 Unrecognized list holds only non-exercise, non-header lines
+- [x] 2.7 Chosen parser effort recorded in the Phase 2 block
 
 ### Phase 3: Import endpoint
 
@@ -403,7 +405,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 - [ ] 3.5 Sample import returns 201 and rows match in Studio
 - [ ] 3.6 Non-plan text returns 422, saves nothing, logs one failure row without text
-- [ ] 3.7 Missing Anthropic key returns 503 import_unavailable
+- [ ] 3.7 Missing OpenAI key returns 503 import_unavailable
 - [ ] 3.8 Text over 10 000 characters returns 400 without a model call
 
 ### Phase 4: UI and deploy
@@ -414,7 +416,7 @@ Add the plan list, import form, plan page and day page; configure production (mi
 - [ ] 4.2 Linting passes: `npm run lint`
 - [ ] 4.3 Build passes: `npm run build`
 - [ ] 4.4 Smoke test passes locally and in CI: `npm run smoke`
-- [ ] 4.5 Vercel lists `ANTHROPIC_API_KEY` for Production and Preview
+- [ ] 4.5 Vercel lists `OPENAI_API_KEY` for Production and Preview
 
 #### Manual
 
