@@ -3,7 +3,7 @@ project: Bartbell
 version: 1
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-29
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -42,11 +42,11 @@ Osoby trenujące na siłowni dostają co 6–8 tygodni nowy plan jako luźny tek
 | ID   | Change ID              | Outcome (user can …)                                                                 | Prerequisites | PRD refs                           | Status   |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------- | -------- |
 | S-01 | google-sign-in         | zalogować się kontem Google (pierwsze logowanie zakłada konto); bez logowania widzi tylko ekran logowania | —             | FR-001, Access Control             | done |
-| S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | in-progress |
-| S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | proposed |
+| S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | done |
+| S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | ready |
 | S-04 | previous-result-hints  | zobaczyć wyszarzony wynik z poprzedniego treningu i wybrać podpowiedziany ciężar oraz powtórzenia | S-03          | US-01, FR-009, FR-010              | proposed |
-| S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | proposed |
-| S-06 | raw-plan-editor        | edytować surową strukturę zaimportowanego planu w ukrytym trybie zaawansowanym        | S-02          | FR-006                             | proposed |
+| S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | ready |
+| S-06 | raw-plan-editor        | edytować surową strukturę zaimportowanego planu w ukrytym trybie zaawansowanym        | S-02          | FR-006                             | ready |
 
 ## Streams
 
@@ -102,7 +102,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
   - Który dostawca i model wykonuje zamianę tekstu na strukturę, przy jakim koszcie, i czy mieści się w < 60 s na prawdziwym planie (`tech-stack.md` każe to sprawdzić w pierwszym kamieniu milowym) — Owner: user. Block: no.
   - Jak rejestrować nieudane importy, skoro logi produkcyjne żyją 1 h (rejestr ryzyk `infrastructure.md`) — Owner: user. Block: no.
 - **Risk:** Najbardziej ryzykowne założenie produktu — że luźny tekst da się wiarygodnie zamienić na strukturę — jest sprawdzane jako pierwsze, bo od tego zależą S-03 do S-06.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-03: Zapis serii w trakcie treningu
 
@@ -115,7 +115,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
 - **Unknowns:**
   - Co się dzieje z niezakończonym treningiem, gdy użytkownik wraca następnego dnia (kontynuacja czy nowe wykonanie)? — Owner: user. Block: no.
 - **Risk:** Gwiazda przewodnia; trwałość każdej zmiany i izolacja danych (RLS) to tu rdzeń, a dodanie serii musi zajmować kilka sekund na telefonie.
-- **Status:** proposed
+- **Status:** ready
 
 ### S-04: Poprzedni wynik i podpowiedzi
 
@@ -141,7 +141,8 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
 - **Unknowns:**
   - Czy usunięcie planu wymaga potwierdzenia, skoro kasuje historię treningów (kontrargument przy FR-007)? — Owner: user. Block: no.
 - **Risk:** Mały, niezależny wycinek; dobry kandydat do równoległego uruchomienia agenta.
-- **Status:** proposed
+- **Note (after S-02):** minimalna lista planów na `/` (nazwa = data dodania, od najnowszego) już istnieje (`listPlans`); S-05 dokłada usuwanie i potrzebne polityki DELETE.
+- **Status:** ready
 
 ### S-06: Ukryta edycja surowej struktury planu
 
@@ -155,18 +156,18 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
   - Jak edycja struktury (np. usunięcie ćwiczenia) wpływa na zapisaną historię i jak odrzucać niepoprawną strukturę (kontrargument przy FR-006)? — Owner: user. Block: no.
 - **Risk:** Jedyna droga naprawy importu; jeśli S-03 już istnieje, edycja musi chronić zapisane serie.
 - **Note (impl-review plan-import F2):** `create_plan` validates plan shape only in TS; when S-06 adds raw editing, add DB-side validation (≥1 day, ≥1 exercise per day, name lengths) shared by import and edit.
-- **Status:** proposed
+- **Status:** ready
 
 ## Backlog Handoff
 
 | Roadmap ID | Change ID             | Suggested issue title                                         | Ready for `/10x-plan` | Notes |
 | ---------- | --------------------- | ------------------------------------------------------------- | --------------------- | ----- |
-| S-01       | google-sign-in        | Logowanie kontem Google i przekierowanie niezalogowanych      | yes                   | Run `/10x-plan google-sign-in`; równolegle z S-02 |
-| S-02       | plan-import           | Import tekstowego planu na jednostki i ćwiczenia              | yes                   | Run `/10x-plan plan-import` |
-| S-03       | workout-set-logging   | Zapis serii w trakcie treningu z natychmiastowym zapisem      | no                    | Po S-02 |
+| S-01       | google-sign-in        | Logowanie kontem Google i przekierowanie niezalogowanych      | done                  | Archived 2026-12-27 |
+| S-02       | plan-import           | Import tekstowego planu na jednostki i ćwiczenia              | done                  | Archived 2026-12-28 |
+| S-03       | workout-set-logging   | Zapis serii w trakcie treningu z natychmiastowym zapisem      | yes                   | Run `/10x-plan workout-set-logging`; gwiazda przewodnia |
 | S-04       | previous-result-hints | Poprzedni wynik i podpowiedzi ciężaru/powtórzeń               | no                    | Po S-03 |
-| S-05       | plan-list-and-delete  | Lista planów i usuwanie planu                                 | no                    | Po S-02 |
-| S-06       | raw-plan-editor       | Ukryty edytor surowej struktury planu                         | no                    | Po S-02 |
+| S-05       | plan-list-and-delete  | Lista planów i usuwanie planu                                 | yes                   | Run `/10x-plan plan-list-and-delete`; równolegle z S-03 |
+| S-06       | raw-plan-editor       | Ukryty edytor surowej struktury planu                         | yes                   | Run `/10x-plan raw-plan-editor`; walidacja kształtu po stronie bazy (notatka F2) |
 
 ## Open Roadmap Questions
 
@@ -190,3 +191,4 @@ Brak otwartych pytań w PRD i brak pytań przekrojowych; niewiadome przypisane d
 ## Done
 
 - **S-01: użytkownik może zalogować się istniejącym kontem Google (pierwsze logowanie zakłada konto), a niezalogowany widzi tylko ekran logowania — każda inna ścieżka przekierowuje do logowania.** — Archived 2026-12-27 → `context/archive/2026-12-22-google-sign-in/`. Lesson: —.
+- **S-02: użytkownik może wkleić tekstowy plan, który zostaje zamieniony na plan z jednostkami, ćwiczeniami i docelowymi seriami, zobaczyć listę nierozpoznanych linii, a następnie wejść w plan i jednostkę, by zobaczyć listę ćwiczeń.** — Archived 2026-12-28 → `context/archive/2026-12-27-plan-import/`. Lesson: —.
