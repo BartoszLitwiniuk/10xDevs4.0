@@ -19,7 +19,11 @@ function apiError(status: number, code: string, message: string): Response {
 }
 
 const PARSE_FAILURES: Record<ParseFailureCode, { status: number; message: string }> = {
-  no_exercises_found: { status: 422, message: "Nie znaleziono w tekście żadnych ćwiczeń." },
+  no_exercises_found: {
+    status: 422,
+    message:
+      "Nie znaleziono żadnych ćwiczeń. Sprawdź, czy wklejony tekst to plan treningowy (jedna linia = jedno ćwiczenie).",
+  },
   model_timeout: { status: 504, message: "Przetwarzanie planu trwało zbyt długo. Spróbuj ponownie." },
   model_refused: { status: 502, message: "Model odmówił przetworzenia planu." },
   invalid_output: { status: 502, message: "Nie udało się odczytać planu. Spróbuj ponownie." },
@@ -46,7 +50,7 @@ export const POST: APIRoute = async (context) => {
   const supabase = createClient(context.request.headers, context.cookies);
   // Check the key before constructing the client: `new OpenAI()` throws when the key is missing.
   if (!supabase || !OPENAI_API_KEY) {
-    return apiError(503, "import_unavailable", "Import planu jest chwilowo niedostępny.");
+    return apiError(503, "import_unavailable", "Import planu jest chwilowo niedostępny. Spróbuj później.");
   }
 
   const result = await parsePlanText(new OpenAI({ apiKey: OPENAI_API_KEY }), text);

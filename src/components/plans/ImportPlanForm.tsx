@@ -9,19 +9,15 @@ interface ImportPlanFormProps {
   maxChars: number;
 }
 
-const ERROR_MESSAGES: Record<string, string> = {
-  validation_error: "Wklej tekst planu — pole nie może być puste ani za długie.",
-  no_exercises_found:
-    "Nie znaleziono żadnych ćwiczeń. Sprawdź, czy wklejony tekst to plan treningowy (jedna linia = jedno ćwiczenie).",
-  model_timeout: "Przetwarzanie planu trwało zbyt długo. Spróbuj ponownie.",
-  import_unavailable: "Import planu jest chwilowo niedostępny. Spróbuj później.",
+// API errors carry their own Polish message; these cover only errors raised in the browser.
+const CLIENT_MESSAGES: Partial<Record<string, string>> = {
   network_error: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
 };
 
 const GENERIC_MESSAGE = "Nie udało się zaimportować planu. Spróbuj ponownie.";
 
 function errorMessage(error: ImportError): string {
-  return `${ERROR_MESSAGES[error.code] ?? GENERIC_MESSAGE} (kod: ${error.code})`;
+  return `${error.message ?? CLIENT_MESSAGES[error.code] ?? GENERIC_MESSAGE} (kod: ${error.code})`;
 }
 
 export function ImportPlanForm({ maxChars }: ImportPlanFormProps) {

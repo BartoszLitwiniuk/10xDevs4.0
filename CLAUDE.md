@@ -41,7 +41,7 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 - **Tailwind classes**: merge conditional classes with `cn()` from `@/lib/utils`; never concatenate class strings.
 - **shadcn/ui**: `src/components/ui/`; add with `npx shadcn@latest add [name]`.
 - **API routes**: use uppercase `GET`, `POST` exports; validate input with zod imported from `astro/zod` (zod is not a direct dependency).
-- **Supabase migrations**: `supabase/migrations/YYYYMMDDHHmmss_short_description.sql`. Apply to hosted Supabase with `npx supabase db push` only after approval, and before merging code that needs them.
+- **Supabase migrations**: `supabase/migrations/YYYYMMDDHHmmss_short_description.sql`. Apply to hosted Supabase with `npx supabase db push` only after approval, and before merging code that needs them. After a migration, regenerate `src/db.types.ts` with `npm run db:types` (local Supabase running).
 - **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.
 - **Services/helpers** go in `src/lib/` (or `src/lib/services/` for extracted business logic).
 - **Shared types** (entities, DTOs) go in `src/types.ts`.

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { TypedSupabaseClient } from "@/lib/supabase";
 
 export interface ImportFailure {
   code: string;
@@ -8,7 +8,7 @@ export interface ImportFailure {
 }
 
 /** Records a failed import for diagnosis (never the plan text). Best-effort: never throws. */
-export async function logImportFailure(supabase: SupabaseClient, failure: ImportFailure): Promise<void> {
+export async function logImportFailure(supabase: TypedSupabaseClient, failure: ImportFailure): Promise<void> {
   try {
     const { error } = await supabase.from("import_failures").insert({
       code: failure.code,

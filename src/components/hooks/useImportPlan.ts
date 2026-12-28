@@ -3,9 +3,10 @@ import type { ApiError, ImportPlanResponse } from "@/types";
 
 export type ImportStatus = "idle" | "pending" | "error";
 
-/** Error shown by the import form; `code` is the API `error.code` or a client-side code. */
+/** Error shown by the import form; `code`/`message` come from the API, or `code` is a client-side code and `message` is null. */
 export interface ImportError {
   code: string;
+  message: string | null;
   status: number | null;
 }
 
@@ -44,7 +45,7 @@ export function useImportPlan() {
         body: JSON.stringify({ text }),
       });
     } catch (_error) {
-      setError({ code: "network_error", status: null });
+      setError({ code: "network_error", message: null, status: null });
       setStatus("error");
       return;
     }
@@ -61,7 +62,11 @@ export function useImportPlan() {
       return;
     }
 
-    setError({ code: isApiError(body) ? body.error.code : "unexpected_response", status: response.status });
+    setError(
+      isApiError(body)
+        ? { code: body.error.code, message: body.error.message, status: response.status }
+        : { code: "unexpected_response", message: null, status: response.status },
+    );
     setStatus("error");
   }
 

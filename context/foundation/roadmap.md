@@ -154,6 +154,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
 - **Unknowns:**
   - Jak edycja struktury (np. usunięcie ćwiczenia) wpływa na zapisaną historię i jak odrzucać niepoprawną strukturę (kontrargument przy FR-006)? — Owner: user. Block: no.
 - **Risk:** Jedyna droga naprawy importu; jeśli S-03 już istnieje, edycja musi chronić zapisane serie.
+- **Note (impl-review plan-import F2):** `create_plan` validates plan shape only in TS; when S-06 adds raw editing, add DB-side validation (≥1 day, ≥1 exercise per day, name lengths) shared by import and edit.
 - **Status:** proposed
 
 ## Backlog Handoff
