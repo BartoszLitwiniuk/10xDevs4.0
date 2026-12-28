@@ -363,17 +363,17 @@ Add the plan list, import form, plan page and day page; configure production (mi
 
 #### Automated
 
-- [ ] 1.1 Migration applies on a clean local database: `npx supabase db reset`
-- [ ] 1.2 Database lint reports no errors: `npx supabase db lint`
-- [ ] 1.3 Type checking passes: `npx astro check`
-- [ ] 1.4 Linting passes: `npm run lint`
+- [x] 1.1 Migration applies on a clean local database: `npx supabase db reset`
+- [x] 1.2 Database lint reports no errors: `npx supabase db lint`
+- [x] 1.3 Type checking passes: `npx astro check`
+- [x] 1.4 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.5 User A's `create_plan` creates the plan, days and exercises with the Warsaw-date name
-- [ ] 1.6 User B cannot read A's rows or insert a day into A's plan
-- [ ] 1.7 Invalid `create_plan` input leaves no partial plan
-- [ ] 1.8 `anon` cannot execute `create_plan` or read any table
+- [x] 1.5 User A's `create_plan` creates the plan, days and exercises with the Warsaw-date name
+- [x] 1.6 User B cannot read A's rows or insert a day into A's plan
+- [x] 1.7 Invalid `create_plan` input leaves no partial plan
+- [x] 1.8 `anon` cannot execute `create_plan` or read any table
 
 ### Phase 2: AI parser
 
