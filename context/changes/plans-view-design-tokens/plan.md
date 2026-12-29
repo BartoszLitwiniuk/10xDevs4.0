@@ -349,29 +349,29 @@ Bez zmian w bazie i zmiennych środowiskowych. Wycofanie to revert commitów; fa
 
 #### Automated
 
-- [x] 3.1 Skan literałów na `index.astro`, `PlanList.astro` i `kitchen-sink.astro` zwraca 0 trafień
-- [x] 3.2 `npm run lint` przechodzi
-- [x] 3.3 `npx astro check` przechodzi
-- [x] 3.4 `npm run build` przechodzi
-- [x] 3.5 Przy błędzie API bazy `/` zwraca 200 z „Nie udało się wczytać planów” i „Wyloguj”
-- [x] 3.6 Przy pustej liście `/` pokazuje „Nie masz jeszcze planu”, bez komunikatu błędu
-- [x] 3.7 Zmierzony pierścień fokusu ma co najmniej 3:1 na tle, karcie i wierszu
+- [x] 3.1 Skan literałów na `index.astro`, `PlanList.astro` i `kitchen-sink.astro` zwraca 0 trafień — 65e9ef8
+- [x] 3.2 `npm run lint` przechodzi — 65e9ef8
+- [x] 3.3 `npx astro check` przechodzi — 65e9ef8
+- [x] 3.4 `npm run build` przechodzi — 65e9ef8
+- [x] 3.5 Przy błędzie API bazy `/` zwraca 200 z „Nie udało się wczytać planów” i „Wyloguj” — 65e9ef8
+- [x] 3.6 Przy pustej liście `/` pokazuje „Nie masz jeszcze planu”, bez komunikatu błędu — 65e9ef8
+- [x] 3.7 Zmierzony pierścień fokusu ma co najmniej 3:1 na tle, karcie i wierszu — 65e9ef8
 
 #### Manual
 
-- [x] 3.8 Zrzuty desktop i mobile wszystkich stanów są zaakceptowane
+- [x] 3.8 Zrzuty desktop i mobile wszystkich stanów są zaakceptowane — 65e9ef8
 - [ ] 3.9 `/dev/kitchen-sink` na podglądzie Vercela zwraca 404 po zalogowaniu
 
 ### Phase 4: Utrwalenie
 
 #### Automated
 
-- [ ] 4.1 `npm run lint` przechodzi
-- [ ] 4.2 Tymczasowe `bg-purple-600` w `index.astro` powoduje błąd lintera, po czym jest cofnięte
-- [ ] 4.3 Blok UI jest identyczny w `CLAUDE.md` i `AGENTS.md`, poza blokiem 10x-cli
-- [ ] 4.4 `npx astro check` i `npm run build` przechodzą
-- [ ] 4.5 `npm run smoke` przechodzi lokalnie albo w jobie `smoke` w CI
+- [x] 4.1 `npm run lint` przechodzi
+- [x] 4.2 Tymczasowe `bg-purple-600` w `index.astro` powoduje błąd lintera, po czym jest cofnięte
+- [x] 4.3 Blok UI jest identyczny w `CLAUDE.md` i `AGENTS.md`, poza blokiem 10x-cli
+- [x] 4.4 `npx astro check` i `npm run build` przechodzą
+- [x] 4.5 `npm run smoke` przechodzi lokalnie albo w jobie `smoke` w CI
 
 #### Manual
 
-- [ ] 4.6 Treść reguł UI jest zaakceptowana
+- [x] 4.6 Treść reguł UI jest zaakceptowana
