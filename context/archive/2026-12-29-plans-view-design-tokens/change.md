@@ -1,10 +1,10 @@
 ---
 change_id: plans-view-design-tokens
 title: Widok listy planów na tokenach i współdzielonych komponentach
-status: impl_reviewed
+status: archived
 created: 2026-12-29
 updated: 2026-12-29
-archived_at: null
+archived_at: 2026-12-29T22:06:14Z
 ---
 
 ## Notes
