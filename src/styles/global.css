@@ -41,7 +41,7 @@
 
 /* The only theme in use: Layout.astro sets class="dark" on <html>.
    Values come from the literals the first screens used (navy #0a0e1a/#0f1529, Tailwind purple-600,
-   blue-100/80, white at 5-20%); see context/changes/plans-view-design-tokens/plan.md.
+   blue-100/80, white at 5-20%); see change plans-view-design-tokens.
    --ring is lighter than the shadcn default so that ring-ring/50 keeps >= 3:1 on background, card and rows. */
 .dark {
   --background: oklch(0.166 0.026 269.4);

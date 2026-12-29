@@ -366,12 +366,12 @@ Bez zmian w bazie i zmiennych środowiskowych. Wycofanie to revert commitów; fa
 
 #### Automated
 
-- [x] 4.1 `npm run lint` przechodzi
-- [x] 4.2 Tymczasowe `bg-purple-600` w `index.astro` powoduje błąd lintera, po czym jest cofnięte
-- [x] 4.3 Blok UI jest identyczny w `CLAUDE.md` i `AGENTS.md`, poza blokiem 10x-cli
-- [x] 4.4 `npx astro check` i `npm run build` przechodzą
-- [x] 4.5 `npm run smoke` przechodzi lokalnie albo w jobie `smoke` w CI
+- [x] 4.1 `npm run lint` przechodzi — d6cad20
+- [x] 4.2 Tymczasowe `bg-purple-600` w `index.astro` powoduje błąd lintera, po czym jest cofnięte — d6cad20
+- [x] 4.3 Blok UI jest identyczny w `CLAUDE.md` i `AGENTS.md`, poza blokiem 10x-cli — d6cad20
+- [x] 4.4 `npx astro check` i `npm run build` przechodzą — d6cad20
+- [x] 4.5 `npm run smoke` przechodzi lokalnie albo w jobie `smoke` w CI — d6cad20
 
 #### Manual
 
-- [x] 4.6 Treść reguł UI jest zaakceptowana
+- [x] 4.6 Treść reguł UI jest zaakceptowana — d6cad20

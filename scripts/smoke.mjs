@@ -37,17 +37,17 @@ async function request(path, { method = "GET", form, json } = {}) {
     body: form ? new URLSearchParams(form).toString() : json ? JSON.stringify(json) : undefined,
   });
   storeCookies(response);
-  const errorCode = response.headers.get("content-type")?.includes("application/json")
-    ? (await response.json())?.error?.code
-    : undefined;
+  const isJson = response.headers.get("content-type")?.includes("application/json");
+  const errorCode = isJson ? (await response.json())?.error?.code : undefined;
+  const body = isJson ? "" : await response.text();
   // Locations may be absolute (http://localhost:4321/auth/signin) or relative; compare same-origin ones as paths.
   let location = response.headers.get("location") ?? "";
   if (location.startsWith(BASE_URL)) location = location.slice(BASE_URL.length) || "/";
-  return { status: response.status, location, errorCode };
+  return { status: response.status, location, errorCode, body };
 }
 
 // expected: status, plus optional location (prefix), locationExact (whole value), locationIncludes (substring)
-// or errorCode (the `error.code` of a JSON error body)
+// errorCode (the `error.code` of a JSON error body) or bodyIncludes (substring of a non-JSON body)
 const steps = [
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
   ["home redirects anonymous user", () => request("/"), { status: 302, location: "/auth/signin" }],
@@ -73,7 +73,8 @@ const steps = [
     () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
     { status: 302, locationExact: "/" },
   ],
-  ["home renders for signed-in user", () => request("/"), { status: 200 }],
+  // `/` answers 200 even when the plans query fails, so the empty state of a fresh account proves the query worked.
+  ["home renders for signed-in user", () => request("/"), { status: 200, bodyIncludes: "Nie masz jeszcze planu" }],
   [
     "plan import rejects empty text",
     () => request("/api/plans/import", { method: "POST", json: { text: "   " } }),
@@ -95,6 +96,7 @@ function matches(actual, expected) {
   if (expected.locationExact !== undefined && actual.location !== expected.locationExact) return false;
   if (expected.locationIncludes !== undefined && !actual.location.includes(expected.locationIncludes)) return false;
   if (expected.errorCode !== undefined && actual.errorCode !== expected.errorCode) return false;
+  if (expected.bodyIncludes !== undefined && !actual.body.includes(expected.bodyIncludes)) return false;
   return true;
 }
 
@@ -105,7 +107,13 @@ for (const [name, run, expected] of steps) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location || actual.errorCode || ""}`);
   if (!ok) {
     failed++;
-    const where = expected.locationExact ?? expected.location ?? expected.locationIncludes ?? expected.errorCode ?? "";
+    const where =
+      expected.locationExact ??
+      expected.location ??
+      expected.locationIncludes ??
+      expected.errorCode ??
+      expected.bodyIncludes ??
+      "";
     console.log(`      expected ${expected.status} ${where}`);
   }
 }
