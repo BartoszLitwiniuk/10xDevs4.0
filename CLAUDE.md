@@ -29,7 +29,7 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 
 - `src/lib/supabase.ts` — cookie-based SSR client; reads `SUPABASE_URL`/`SUPABASE_KEY` from `astro:env/server` (schema in `astro.config.mjs`).
 - Sign-in UI is Google-only: `/auth/signin` posts to `POST /api/auth/google` (302 to Supabase authorize URL); `GET /auth/callback` exchanges the code and redirects to `/`.
-- `src/middleware.ts` — sets `context.locals.user` on every request; everything is protected except the public allowlist (`/auth/signin`, `/auth/callback`, prefix `/api/auth/`). Anonymous pages → 302 `/auth/signin`; anonymous `/api/*` → 401 JSON; signed-in `/auth/signin` → 302 `/`.
+- `src/middleware.ts` — sets `context.locals.user` on every request; everything is protected except the public allowlist (`PUBLIC_PATHS`, an exact list: `/auth/signin`, `/auth/callback` and `/api/auth/google|signout|signin|signup`; a new route under `/api/auth/` is protected until added). Anonymous pages → 302 `/auth/signin`; anonymous `/api/*` → 401 JSON; signed-in `/auth/signin` → 302 `/`.
 - `/` (`src/pages/index.astro`) is the protected start page.
 - Password API (`POST /api/auth/signup|signin`) has no UI and exists for CI/local smoke only: it returns 404 unless `ALLOW_PASSWORD_AUTH=true` (set only in CI/local `.env`, never on Vercel); production Supabase also has the Email provider disabled.
 - Without `SUPABASE_URL`/`SUPABASE_KEY`, `createClient` returns `null`: the app still runs, every request is anonymous and protected routes redirect to `/auth/signin`.
@@ -40,6 +40,12 @@ Astro 7 full SSR, React 19 islands, Tailwind 4, Supabase auth, shadcn/ui on Verc
 - **Astro components** for static content/layout; **React components** only when interactivity is needed.
 - **Tailwind classes**: merge conditional classes with `cn()` from `@/lib/utils`; never concatenate class strings.
 - **shadcn/ui**: `src/components/ui/`; add with `npx shadcn@latest add [name]`.
+- **UI contract** (theme is dark-only: `class="dark"` in `Layout.astro`):
+  - Color and radius values live in `src/styles/global.css` (`.dark` holds values, `@theme inline` publishes them). In views use roles (`bg-primary`, `text-muted-foreground`), never palette classes, hex/rgb or arbitrary values like `p-[13px]`. `primary` is a fill color: too dark for text (`text-primary`, `Button` variant `link`).
+  - Check `src/components/ui/` before creating a component. After `npx shadcn@latest add`, import `cn` from `@/lib/utils` and uninstall the `cn` package if the CLI added it.
+  - Touch controls use `size="touch"` (48px). A link styled as a button in `.astro` is `<a class:list={cn(buttonVariants({ size: "touch" }))}>`; `<Button asChild>` renders it unstyled there.
+  - States (default, hover, focus, disabled, error, empty, loading) are reviewed on `/dev/kitchen-sink` (dev only, needs sign-in); add new states there.
+  - A view cleaned of literals goes on the `tokenOnlyFiles` list in `eslint.config.js`.
 - **API routes**: use uppercase `GET`, `POST` exports; validate input with zod imported from `astro/zod` (zod is not a direct dependency).
 - **Supabase migrations**: `supabase/migrations/YYYYMMDDHHmmss_short_description.sql`. Apply to hosted Supabase with `npx supabase db push` only after approval, and before merging code that needs them. After a migration, regenerate `src/db.types.ts` with `npm run db:types` (local Supabase running).
 - **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.

@@ -70,6 +70,37 @@ const astroConfig = defineConfig({
   },
 });
 
+// Views already cleaned of color literals. Add a view here once it uses only tokens.
+// src/components/ui/ is out of scope: stock shadcn components ship with values like ring-[3px].
+const tokenOnlyFiles = [
+  "src/pages/index.astro",
+  "src/pages/dev/kitchen-sink.astro",
+  "src/components/plans/PlanList.astro",
+];
+
+// Hex and CSS color functions, arbitrary values (not variants like data-[state=open]:), Tailwind palette colors.
+const styleLiteral = [
+  String.raw`#[0-9a-fA-F]{3,8}\b`,
+  String.raw`\b(rgba?|hsla?|oklch)\(`,
+  String.raw`-\[[^\]]+\](?!:)`,
+  String.raw`-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe)-[0-9]{2,3}\b`,
+  String.raw`(?<!font)-(white|black)\b`,
+].join("|");
+const styleLiteralMessage =
+  "Use a design token role (e.g. bg-primary) from src/styles/global.css instead of a literal value.";
+
+const designTokensConfig = defineConfig({
+  // `files` takes globs: unescaped, the brackets of a route like [id].astro would match nothing.
+  files: tokenOnlyFiles.map((file) => file.replace(/[[\]]/g, "\\$&")),
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      { selector: `Literal[value=/${styleLiteral}/]`, message: styleLiteralMessage },
+      { selector: `TemplateElement[value.raw=/${styleLiteral}/]`, message: styleLiteralMessage },
+    ],
+  },
+});
+
 const scriptsConfig = defineConfig({
   files: ["scripts/**/*.mjs"],
   extends: [tseslint.configs.disableTypeChecked],
@@ -87,6 +118,7 @@ export default defineConfig(
   eslintPluginAstro.configs["flat/recommended"],
   eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,
+  designTokensConfig,
   scriptsConfig,
   eslintPluginPrettier,
 );
