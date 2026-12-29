@@ -1,0 +1,59 @@
+---
+// Dev-only visual gate: every state of the plans view side by side, rendered with the real components.
+import PlanList from "@/components/plans/PlanList.astro";
+import { Button } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import type { PlanSummary } from "@/types";
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+const plans: PlanSummary[] = [
+  { id: "1", name: "28.12.2026", created_at: "2026-12-28T10:00:00Z" },
+  {
+    id: "2",
+    name: "Plan siłowy z bardzo długą nazwą, która łamie się na telefonie",
+    created_at: "2026-11-03T10:00:00Z",
+  },
+  { id: "3", name: "PlanBezSpacji".repeat(5), created_at: "2026-09-08T10:00:00Z" },
+];
+---
+
+<Layout title="Kitchen sink — Bartbell">
+  <div class="bg-cosmic min-h-screen p-4">
+    <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 py-4">
+      <h1 class="text-2xl font-bold">Kitchen sink</h1>
+      <div class="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">PlanList: default (hover i fokus: najedź lub Tab)</h2>
+          <PlanList plans={plans} />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">PlanList: empty</h2>
+          <PlanList plans={[]} />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">PlanList: error</h2>
+          <PlanList plans={null} />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">Button touch: default, outline, disabled</h2>
+          <Button size="touch">Dodaj plan</Button>
+          <Button size="touch" variant="outline">
+            Wyloguj
+          </Button>
+          <Button size="touch" disabled>
+            Dodaj plan
+          </Button>
+          <Button size="touch" variant="outline" disabled>
+            Wyloguj
+          </Button>
+        </section>
+      </div>
+      <p class="text-muted-foreground text-sm">
+        Loading: N/A (strona SSR). Disabled: N/A na widoku /, pokazany dla samego Button.
+      </p>
+    </main>
+  </div>
+</Layout>

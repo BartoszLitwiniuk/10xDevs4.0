@@ -333,33 +333,33 @@ Bez zmian w bazie i zmiennych środowiskowych. Wycofanie to revert commitów; fa
 
 #### Automated
 
-- [x] 2.1 Skan literałów z `/10x-ui` na `index.astro` i `PlanList.astro` zwraca 0 trafień
-- [x] 2.2 `npm run lint` przechodzi
-- [x] 2.3 `npx astro check` przechodzi
-- [x] 2.4 `npm run build` przechodzi
+- [x] 2.1 Skan literałów z `/10x-ui` na `index.astro` i `PlanList.astro` zwraca 0 trafień — e721c0a
+- [x] 2.2 `npm run lint` przechodzi — e721c0a
+- [x] 2.3 `npx astro check` przechodzi — e721c0a
+- [x] 2.4 `npm run build` przechodzi — e721c0a
 
 #### Manual
 
-- [x] 2.5 `/` przy 390 px i na desktopie zachowuje układ i kolory względem zrzutów z researchu
-- [x] 2.6 Oba przyciski i wiersze planów mają 48 px wysokości
-- [x] 2.7 Klawisz Tab pokazuje wyraźny fokus na „Dodaj plan”, każdym planie i „Wyloguj”
-- [x] 2.8 „Dodaj plan”, wejście w plan i „Wyloguj” działają
+- [x] 2.5 `/` przy 390 px i na desktopie zachowuje układ i kolory względem zrzutów z researchu — e721c0a
+- [x] 2.6 Oba przyciski i wiersze planów mają 48 px wysokości — e721c0a
+- [x] 2.7 Klawisz Tab pokazuje wyraźny fokus na „Dodaj plan”, każdym planie i „Wyloguj” — e721c0a
+- [x] 2.8 „Dodaj plan”, wejście w plan i „Wyloguj” działają — e721c0a
 
 ### Phase 3: Stany i kitchen sink
 
 #### Automated
 
-- [ ] 3.1 Skan literałów na `index.astro`, `PlanList.astro` i `kitchen-sink.astro` zwraca 0 trafień
-- [ ] 3.2 `npm run lint` przechodzi
-- [ ] 3.3 `npx astro check` przechodzi
-- [ ] 3.4 `npm run build` przechodzi
-- [ ] 3.5 Przy błędzie API bazy `/` zwraca 200 z „Nie udało się wczytać planów” i „Wyloguj”
-- [ ] 3.6 Przy pustej liście `/` pokazuje „Nie masz jeszcze planu”, bez komunikatu błędu
-- [ ] 3.7 Zmierzony pierścień fokusu ma co najmniej 3:1 na tle, karcie i wierszu
+- [x] 3.1 Skan literałów na `index.astro`, `PlanList.astro` i `kitchen-sink.astro` zwraca 0 trafień
+- [x] 3.2 `npm run lint` przechodzi
+- [x] 3.3 `npx astro check` przechodzi
+- [x] 3.4 `npm run build` przechodzi
+- [x] 3.5 Przy błędzie API bazy `/` zwraca 200 z „Nie udało się wczytać planów” i „Wyloguj”
+- [x] 3.6 Przy pustej liście `/` pokazuje „Nie masz jeszcze planu”, bez komunikatu błędu
+- [x] 3.7 Zmierzony pierścień fokusu ma co najmniej 3:1 na tle, karcie i wierszu
 
 #### Manual
 
-- [ ] 3.8 Zrzuty desktop i mobile wszystkich stanów są zaakceptowane
+- [x] 3.8 Zrzuty desktop i mobile wszystkich stanów są zaakceptowane
 - [ ] 3.9 `/dev/kitchen-sink` na podglądzie Vercela zwraca 404 po zalogowaniu
 
 ### Phase 4: Utrwalenie

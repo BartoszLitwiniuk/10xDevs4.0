@@ -6,10 +6,21 @@ import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { listPlans } from "@/lib/services/plans";
 import { cn } from "@/lib/utils";
+import type { PlanSummary } from "@/types";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
-const plans = supabase ? await listPlans(supabase) : [];
+
+// A failed query must not take down the whole screen: null makes PlanList show its error state.
+let plans: PlanSummary[] | null = [];
+if (supabase) {
+  try {
+    plans = await listPlans(supabase);
+  } catch (error) {
+    console.error("plans view: listPlans failed", error instanceof Error ? error.message : error);
+    plans = null;
+  }
+}
 ---
 
 <Layout title="Bartbell">
