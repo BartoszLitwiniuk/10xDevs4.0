@@ -53,7 +53,7 @@ Ekran wygląda prawie jak dziś, ale każdy kolor ma jedno źródło. Przy awari
 
 - Lokalny Supabase trzeba naprawić albo sprawdzać widok na atrapie API i na podglądzie Vercela.
 - Fokus mierzono tylko w Chrome; Safari i Firefox nie były sprawdzane.
-- Drobne widoczne zmiany: „Wyloguj” ma tekst 16 px zamiast 14 px, a „Dodaj plan” po najechaniu ciemnieje zamiast jaśnieć.
+- Drobne widoczne zmiany: „Wyloguj” ma tekst 16 px zamiast 14 px oraz ciemniejsze tło i słabszą zmianę po najechaniu (wariant `outline`), a „Dodaj plan” po najechaniu ciemnieje zamiast jaśnieć.
 
 ## Success Criteria (Summary)
 
