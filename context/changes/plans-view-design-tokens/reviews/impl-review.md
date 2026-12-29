@@ -18,11 +18,11 @@
 | Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
-| Success Criteria | WARNING |
+| Success Criteria | PASS |
 
 Udokumentowane odstępstwa od planu (bez wpływu na cel): link używa `cn(buttonVariants(...))`, bo samo `buttonVariants()` nie rozstrzyga konfliktu klas; pakiet `cn` dodany przez shadcn CLI został usunięty; `AGENTS.md` jest dowiązaniem do `CLAUDE.md`, więc blok UI jest jeden.
 
-Kontrole uruchomione ponownie: lint, `astro check`, build, smoke — wszystkie przechodzą. Zbudowana funkcja uruchomiona lokalnie zwraca 404 dla `/dev/kitchen-sink`. Punkt ręczny 3.9 (ten sam test na podglądzie Vercela) czeka na PR.
+Kontrole uruchomione ponownie: lint, `astro check`, build, smoke — wszystkie przechodzą. Zbudowana funkcja uruchomiona lokalnie zwraca 404 dla `/dev/kitchen-sink`. Punkt ręczny 3.9 (ten sam test na podglądzie Vercela) potwierdzony przez użytkownika 2026-12-29 w PR #10.
 
 ## Findings
 

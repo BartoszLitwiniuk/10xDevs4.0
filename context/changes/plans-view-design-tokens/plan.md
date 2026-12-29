@@ -360,7 +360,7 @@ Bez zmian w bazie i zmiennych środowiskowych. Wycofanie to revert commitów; fa
 #### Manual
 
 - [x] 3.8 Zrzuty desktop i mobile wszystkich stanów są zaakceptowane — 65e9ef8
-- [ ] 3.9 `/dev/kitchen-sink` na podglądzie Vercela zwraca 404 po zalogowaniu
+- [x] 3.9 `/dev/kitchen-sink` na podglądzie Vercela zwraca 404 po zalogowaniu — 65e9ef8
 
 ### Phase 4: Utrwalenie
 
