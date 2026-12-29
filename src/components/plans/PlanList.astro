@@ -1,0 +1,30 @@
+---
+import { Card } from "@/components/ui/card";
+import type { PlanSummary } from "@/types";
+
+interface Props {
+  plans: PlanSummary[];
+}
+
+const { plans } = Astro.props;
+---
+
+<Card className="gap-3 rounded-2xl p-4 backdrop-blur-xl">
+  <h2 class="text-muted-foreground text-sm font-medium">Twoje plany</h2>
+  {plans.length === 0 ? (
+    <p class="text-muted-foreground py-4 text-center">Nie masz jeszcze planu</p>
+  ) : (
+    <ul class="flex flex-col gap-2">
+      {plans.map((plan) => (
+        <li>
+          <a
+            href={`/plans/${plan.id}`}
+            class="bg-secondary hover:bg-accent focus-visible:border-ring focus-visible:ring-ring/50 flex min-h-12 items-center rounded-lg border px-4 py-2 font-medium wrap-anywhere transition-colors outline-none focus-visible:ring-3"
+          >
+            {plan.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Card>

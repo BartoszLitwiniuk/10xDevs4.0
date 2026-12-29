@@ -319,31 +319,31 @@ Bez zmian w bazie i zmiennych środowiskowych. Wycofanie to revert commitów; fa
 
 #### Automated
 
-- [x] 1.1 `npm run lint` przechodzi
-- [x] 1.2 `npx astro check` przechodzi
-- [x] 1.3 `npm run build` przechodzi
-- [x] 1.4 `package.json` nie ma nowych zależności
+- [x] 1.1 `npm run lint` przechodzi — 9044df9
+- [x] 1.2 `npx astro check` przechodzi — 9044df9
+- [x] 1.3 `npm run build` przechodzi — 9044df9
+- [x] 1.4 `package.json` nie ma nowych zależności — 9044df9
 
 #### Manual
 
-- [x] 1.5 `/`, `/plans/new`, `/plans/[id]`, dzień planu, 404 i logowanie wyglądają jak wcześniej
-- [x] 1.6 Fokus przycisku „Importuj plan” na `/plans/new` jest wyraźnie widoczny
+- [x] 1.5 `/`, `/plans/new`, `/plans/[id]`, dzień planu, 404 i logowanie wyglądają jak wcześniej — 9044df9
+- [x] 1.6 Fokus przycisku „Importuj plan” na `/plans/new` jest wyraźnie widoczny — 9044df9
 
 ### Phase 2: Widok `/` na tokenach
 
 #### Automated
 
-- [ ] 2.1 Skan literałów z `/10x-ui` na `index.astro` i `PlanList.astro` zwraca 0 trafień
-- [ ] 2.2 `npm run lint` przechodzi
-- [ ] 2.3 `npx astro check` przechodzi
-- [ ] 2.4 `npm run build` przechodzi
+- [x] 2.1 Skan literałów z `/10x-ui` na `index.astro` i `PlanList.astro` zwraca 0 trafień
+- [x] 2.2 `npm run lint` przechodzi
+- [x] 2.3 `npx astro check` przechodzi
+- [x] 2.4 `npm run build` przechodzi
 
 #### Manual
 
-- [ ] 2.5 `/` przy 390 px i na desktopie zachowuje układ i kolory względem zrzutów z researchu
-- [ ] 2.6 Oba przyciski i wiersze planów mają 48 px wysokości
-- [ ] 2.7 Klawisz Tab pokazuje wyraźny fokus na „Dodaj plan”, każdym planie i „Wyloguj”
-- [ ] 2.8 „Dodaj plan”, wejście w plan i „Wyloguj” działają
+- [x] 2.5 `/` przy 390 px i na desktopie zachowuje układ i kolory względem zrzutów z researchu
+- [x] 2.6 Oba przyciski i wiersze planów mają 48 px wysokości
+- [x] 2.7 Klawisz Tab pokazuje wyraźny fokus na „Dodaj plan”, każdym planie i „Wyloguj”
+- [x] 2.8 „Dodaj plan”, wejście w plan i „Wyloguj” działają
 
 ### Phase 3: Stany i kitchen sink
 
