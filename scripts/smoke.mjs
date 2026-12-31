@@ -252,12 +252,27 @@ const steps = [
     () => updateSet({ weight_kg: 1, reps: 1 }),
     { status: 404, errorCode: "set_not_found" },
   ],
+  ["set delete hides another user's set", deleteSet, { status: 404, errorCode: "set_not_found" }],
+  [
+    "set save hides another user's workout",
+    () => saveSet({ id: randomUUID() }),
+    { status: 404, errorCode: "workout_not_found" },
+  ],
+  ["workout finish hides another user's workout", finishWorkout, { status: 404, errorCode: "workout_not_found" }],
   [
     "workout start hides another user's day",
     () => startWorkout(plan.days[0].id),
     { status: 404, errorCode: "day_not_found" },
   ],
   ["first user signs in again", () => signIn(account), { status: 302, locationExact: "/" }],
+  [
+    "another user changed nothing",
+    () => startWorkout(plan.days[0].id),
+    {
+      status: 200,
+      check: (data) => data.id === workout.id && data.sets.length === 1 && data.sets[0].weight_kg === 62.5,
+    },
+  ],
   ["workout finishes", finishWorkout, { status: 200, check: (data) => typeof data.finished_at === "string" }],
   [
     "finished workout rejects a new set",

@@ -397,22 +397,22 @@ Apply the migration to hosted Supabase, verify on a real phone, and update the p
 
 #### Automated
 
-- [x] 3.1 Type checking passes: `npx astro check`
-- [x] 3.2 Linting passes, with the day page and workout components on `tokenOnlyFiles`: `npm run lint`
-- [x] 3.3 Build passes: `npm run build`
-- [x] 3.4 Smoke still passes: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 3.1 Type checking passes: `npx astro check` — b54b711
+- [x] 3.2 Linting passes, with the day page and workout components on `tokenOnlyFiles`: `npm run lint` — b54b711
+- [x] 3.3 Build passes: `npm run build` — b54b711
+- [x] 3.4 Smoke still passes: `BASE_URL=http://localhost:4321 npm run smoke` — b54b711
 
 #### Manual
 
-- [x] 3.5 For targets 15 · 12 · 10 · 8, after saving 60 kg × 15 the set 2 form shows 60 and 12, and set 5 has empty reps
-- [x] 3.6 `22,5` and `22.5` both save as 22,5 kg, weight 0 shows "bez obciążenia", and an empty weight is rejected
-- [x] 3.7 With DevTools offline, a set becomes "Niezapisana", finishing is blocked, closing the tab warns, and "Ponów" after reconnecting saves exactly one set
-- [x] 3.8 Closing and reopening the tab before finishing shows all saved sets
-- [x] 3.9 With `started_at` moved to yesterday, the page asks what to do, and both choices work
-- [x] 3.10 After finishing, 800 kg can be corrected to 80 kg, also after leaving and reopening the page
-- [x] 3.11 An unfinished workout whose only set was deleted stays, and can be finished
-- [x] 3.12 Deleting the plan in another tab and then saving a set shows the "trening już nie istnieje" screen
-- [x] 3.13 Kitchen sink states look right at 375px width, and the keyboard focus is visible
+- [x] 3.5 For targets 15 · 12 · 10 · 8, after saving 60 kg × 15 the set 2 form shows 60 and 12, and set 5 has empty reps — b54b711
+- [x] 3.6 `22,5` and `22.5` both save as 22,5 kg, weight 0 shows "bez obciążenia", and an empty weight is rejected — b54b711
+- [x] 3.7 With DevTools offline, a set becomes "Niezapisana", finishing is blocked, closing the tab warns, and "Ponów" after reconnecting saves exactly one set — b54b711
+- [x] 3.8 Closing and reopening the tab before finishing shows all saved sets — b54b711
+- [x] 3.9 With `started_at` moved to yesterday, the page asks what to do, and both choices work — b54b711
+- [x] 3.10 After finishing, 800 kg can be corrected to 80 kg, also after leaving and reopening the page — b54b711
+- [x] 3.11 An unfinished workout whose only set was deleted stays, and can be finished — b54b711
+- [x] 3.12 Deleting the plan in another tab and then saving a set shows the "trening już nie istnieje" screen — b54b711
+- [x] 3.13 Kitchen sink states look right at 375px width, and the keyboard focus is visible — b54b711
 
 ### Phase 4: Deploy and docs
 

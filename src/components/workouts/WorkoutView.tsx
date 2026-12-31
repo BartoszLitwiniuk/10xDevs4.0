@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { useContinuedWorkout } from "@/components/hooks/useContinuedWorkout";
 import { useWorkout, workoutErrorMessage } from "@/components/hooks/useWorkout";
@@ -33,6 +34,11 @@ export function WorkoutView({ dayId, exercises, initialWorkout, startedOnAnother
   const state = useWorkout(dayId, initialWorkout);
   const { workout, sets, busy, actionError, hasPending, hasUnsaved } = state;
   const { continued, markContinued } = useContinuedWorkout(initialWorkout?.id);
+  /** Open set form per exercise id. */
+  const [openForms, setOpenForms] = useState<Record<string, string | null>>({});
+  const hasOpenForm = Object.values(openForms).some((form) => form !== null);
+  // Finishing or starting a workout would drop typed values, or sets that are not saved yet.
+  const blocked = busy || hasPending || hasOpenForm;
 
   if (state.gone) return <WorkoutGone />;
 
@@ -47,16 +53,25 @@ export function WorkoutView({ dayId, exercises, initialWorkout, startedOnAnother
       {workoutErrorMessage(actionError)}
     </p>
   );
-  const blockedHint = hasUnsaved && (
-    <p className="text-muted-foreground text-sm">Najpierw zapisz lub usuń niezapisane serie.</p>
+  const blockedHint = (hasUnsaved || hasOpenForm) && (
+    <p className="text-muted-foreground text-sm">
+      {hasUnsaved ? "Najpierw zapisz lub usuń niezapisane serie." : "Najpierw zapisz lub anuluj otwartą serię."}
+    </p>
   );
   const spinner = busy && <LoaderCircle className="animate-spin" />;
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Always rendered, so that screen readers announce the change of its text. */}
+      <p role="status" className="sr-only">
+        {state.announcement}
+      </p>
       {state.sessionExpired && (
         <div role="alert" className="bg-popover sticky top-4 z-10 flex flex-col gap-3 rounded-2xl border p-4 text-sm">
-          <p>Sesja wygasła. Zaloguj się w nowej karcie, wróć tutaj i spróbuj ponownie. Nie zamykaj tej strony.</p>
+          <p>
+            Sesja wygasła. Zaloguj się w nowej karcie tym samym kontem, wróć tutaj i spróbuj ponownie. Nie zamykaj tej
+            strony.
+          </p>
           <a
             href="/auth/signin"
             target="_blank"
@@ -103,7 +118,7 @@ export function WorkoutView({ dayId, exercises, initialWorkout, startedOnAnother
         <Card className="gap-3 rounded-2xl p-4 backdrop-blur-xl">
           <h2 className="font-semibold">Ostatni trening: {formatDate(workout.started_at)}</h2>
           <p className="text-muted-foreground text-sm">Trening zakończony. Serie nadal możesz poprawić lub usunąć.</p>
-          <Button type="button" size="touch" disabled={busy || hasPending} onClick={() => void state.start()}>
+          <Button type="button" size="touch" disabled={blocked} onClick={() => void state.start()}>
             {spinner}
             Rozpocznij nowy trening
           </Button>
@@ -115,25 +130,32 @@ export function WorkoutView({ dayId, exercises, initialWorkout, startedOnAnother
       {exercises.length === 0 && (
         <p className="text-muted-foreground py-4 text-center">Ta jednostka nie ma żadnych ćwiczeń</p>
       )}
-      {exercises.map((exercise) => (
-        <ExerciseCard
-          // A new workout starts with all forms closed.
-          key={`${workout?.id ?? "none"}-${exercise.id}`}
-          exercise={exercise}
-          sets={mustChoose ? [] : sets.filter((set) => set.exercise_id === exercise.id)}
-          canAdd={inProgress}
-          onAdd={(values) => {
-            state.addSet(exercise.id, values);
-          }}
-          onEdit={state.editSet}
-          onDelete={state.deleteSet}
-          onRetry={state.retrySet}
-        />
-      ))}
+      {/* A set changed while the workout is being started or finished could be lost. */}
+      <div inert={busy} className="flex flex-col gap-3">
+        {exercises.map((exercise) => (
+          <ExerciseCard
+            // A new workout starts with all forms closed.
+            key={`${workout?.id ?? "none"}-${exercise.id}`}
+            exercise={exercise}
+            sets={mustChoose ? [] : sets.filter((set) => set.exercise_id === exercise.id)}
+            canAdd={inProgress}
+            openForm={openForms[exercise.id] ?? null}
+            onOpenFormChange={(form) => {
+              setOpenForms((current) => ({ ...current, [exercise.id]: form }));
+            }}
+            onAdd={(values) => {
+              state.addSet(exercise.id, values);
+            }}
+            onEdit={state.editSet}
+            onDelete={state.deleteSet}
+            onRetry={state.retrySet}
+          />
+        ))}
+      </div>
 
       {inProgress && (
         <>
-          <Button type="button" size="touch" disabled={busy || hasPending} onClick={() => void state.finish()}>
+          <Button type="button" size="touch" disabled={blocked} onClick={() => void state.finish()}>
             {spinner}
             Zakończ trening
           </Button>

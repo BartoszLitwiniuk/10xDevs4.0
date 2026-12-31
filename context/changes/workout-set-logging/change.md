@@ -1,7 +1,7 @@
 ---
 change_id: workout-set-logging
 title: Workout set logging
-status: implementing
+status: impl_reviewed
 created: 2026-12-31
 updated: 2026-12-31
 archived_at: null

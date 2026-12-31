@@ -26,8 +26,8 @@ export const CreateSetSchema = UpdateSetSchema.extend({
 const FAILURES: Record<WorkoutFailureCode, { status: number; message: string }> = {
   day_not_found: { status: 404, message: "Nie znaleziono tej jednostki. Plan mógł zostać usunięty." },
   workout_not_found: { status: 404, message: "Ten trening już nie istnieje. Plan mógł zostać usunięty." },
-  workout_finished: { status: 409, message: "Ten trening jest już zakończony. Odśwież stronę." },
-  set_not_found: { status: 404, message: "Ta seria już nie istnieje. Odśwież stronę." },
+  workout_finished: { status: 409, message: "Trening jest już zakończony, tej serii nie da się dodać." },
+  set_not_found: { status: 404, message: "Ta seria już nie istnieje. Mogła zostać usunięta razem z planem." },
 };
 
 export function workoutFailure(code: WorkoutFailureCode): Response {

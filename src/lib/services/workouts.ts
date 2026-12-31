@@ -17,6 +17,12 @@ const WORKOUT_COLUMNS = `id, day_id, started_at, finished_at, workout_sets(${SET
 const UNIQUE_VIOLATION = "23505";
 
 /**
+ * Shorter than the browser's 10 s limit for a set change: a write should not land after the user was told
+ * that it failed and changed the set again. Postgres also cancels each statement of a user after 8 s.
+ */
+const SET_WRITE_TIMEOUT_MS = 8_000;
+
+/**
  * The parent row is gone or not the caller's. RLS reports it first (42501);
  * the foreign key (23503) only when the parent disappears during the insert.
  */
@@ -99,6 +105,7 @@ export async function createSet(
 ): Promise<
   { ok: true; set: WorkoutSet; created: boolean } | Failure<"workout_not_found" | "workout_finished" | "set_not_found">
 > {
+  const signal = AbortSignal.timeout(SET_WRITE_TIMEOUT_MS);
   const { data, error } = await supabase
     .from("workout_sets")
     .insert({
@@ -110,6 +117,7 @@ export async function createSet(
       reps: input.reps,
     })
     .select(SET_COLUMNS)
+    .abortSignal(signal)
     .single();
   if (!error) return { ok: true, set: data, created: true };
 
@@ -126,6 +134,7 @@ export async function createSet(
     .eq("workout_id", workoutId)
     .eq("exercise_id", input.exercise_id)
     .select(SET_COLUMNS)
+    .abortSignal(signal)
     .maybeSingle();
   if (updateError) throw new Error(`createSet retry failed: ${updateError.message}`);
   return updated ? { ok: true, set: updated, created: false } : { ok: false, code: "set_not_found" };
@@ -142,6 +151,7 @@ export async function updateSet(
     .update({ weight_kg: input.weight_kg, reps: input.reps })
     .eq("id", setId)
     .select(SET_COLUMNS)
+    .abortSignal(AbortSignal.timeout(SET_WRITE_TIMEOUT_MS))
     .maybeSingle();
   if (error) throw new Error(`updateSet failed: ${error.message}`);
   return data ? { ok: true, set: data } : { ok: false, code: "set_not_found" };
@@ -153,7 +163,13 @@ export async function deleteSet(
   setId: string,
 ): Promise<{ ok: true } | Failure<"set_not_found">> {
   // DELETE under RLS does not report a missing row, so ask for the deleted id.
-  const { data, error } = await supabase.from("workout_sets").delete().eq("id", setId).select("id").maybeSingle();
+  const { data, error } = await supabase
+    .from("workout_sets")
+    .delete()
+    .eq("id", setId)
+    .select("id")
+    .abortSignal(AbortSignal.timeout(SET_WRITE_TIMEOUT_MS))
+    .maybeSingle();
   if (error) throw new Error(`deleteSet failed: ${error.message}`);
   return data ? { ok: true } : { ok: false, code: "set_not_found" };
 }

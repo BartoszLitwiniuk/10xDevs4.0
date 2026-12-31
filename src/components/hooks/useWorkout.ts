@@ -17,6 +17,11 @@ export interface SetState extends WorkoutSet {
   error: WorkoutError | null;
 }
 
+/** Repeating the save cannot help: the workout is closed, or the set or its plan is gone. */
+export function isFinalFailure(set: SetState): boolean {
+  return set.error?.code === "workout_finished" || set.error?.code === "set_not_found";
+}
+
 type WorkoutInfo = Omit<Workout, "sets">;
 type Result = { ok: true; body: unknown } | { ok: false; error: WorkoutError };
 
@@ -77,6 +82,8 @@ export function useWorkout(dayId: string, initial: Workout | null) {
   const [actionError, setActionError] = useState<WorkoutError | null>(null);
   const [gone, setGone] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  /** Progress of the last set change for screen readers; failures are announced by the set row. */
+  const [announcement, setAnnouncement] = useState("");
 
   const hasUnsaved = sets.some((set) => set.status === "unsaved");
   const hasPending = hasUnsaved || sets.some((set) => set.status === "saving");
@@ -106,6 +113,7 @@ export function useWorkout(dayId: string, initial: Workout | null) {
   }
 
   async function sendSave(workoutId: string, set: SetState) {
+    setAnnouncement("Zapisuję serię…");
     const values: UpdateSetRequest = { weight_kg: set.weight_kg, reps: set.reps };
     const create: CreateSetRequest = { id: set.id, exercise_id: set.exercise_id, position: set.position, ...values };
     const result = track(
@@ -114,14 +122,18 @@ export function useWorkout(dayId: string, initial: Workout | null) {
         : await send("POST", `/api/workouts/${workoutId}/sets`, create),
     );
     patchSet(set.id, result.ok ? { status: "saved", created: true } : { status: "unsaved", error: result.error });
+    setAnnouncement(result.ok ? "Seria zapisana." : "");
   }
 
   async function sendDelete(id: string) {
+    setAnnouncement("Usuwam serię…");
     const result = track(await send("DELETE", `/api/workout-sets/${id}`));
     // Already gone is what the user asked for; it is also the answer for a set that was never saved.
     if (result.ok || result.error.code === "set_not_found") {
       setSets((current) => current.filter((set) => set.id !== id));
+      setAnnouncement("Seria usunięta.");
     } else {
+      setAnnouncement("");
       patchSet(id, { status: "unsaved", error: result.error });
     }
   }
@@ -199,6 +211,7 @@ export function useWorkout(dayId: string, initial: Workout | null) {
     actionError,
     gone,
     sessionExpired,
+    announcement,
     hasUnsaved,
     hasPending,
     addSet,

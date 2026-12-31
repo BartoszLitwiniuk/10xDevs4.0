@@ -104,11 +104,21 @@ const noop = () => undefined;
           </Button>
         </section>
         <section class="flex min-w-0 flex-col gap-2">
-          <h2 class="text-muted-foreground text-sm">SetRow: saved, saving, unsaved, nieudane usunięcie</h2>
+          <h2 class="text-muted-foreground text-sm">
+            SetRow: saved, saving, unsaved, nieudane usunięcie, bez możliwości ponowienia
+          </h2>
           <SetRow number={1} set={savedSet} />
           <SetRow number={2} set={{ ...savedSet, status: "saving" }} />
           <SetRow number={3} set={{ ...savedSet, status: "unsaved", error: networkError }} />
           <SetRow number={4} set={{ ...savedSet, status: "unsaved", operation: "delete", error: networkError }} />
+          <SetRow
+            number={5}
+            set={{
+              ...savedSet,
+              status: "unsaved",
+              error: { code: "workout_finished", message: "Trening jest już zakończony, tej serii nie da się dodać." },
+            }}
+          />
         </section>
         <section class="flex min-w-0 flex-col gap-2">
           <h2 class="text-muted-foreground text-sm">SetForm: empty, prefilled (edycja), invalid</h2>

@@ -94,7 +94,7 @@ export function SetForm({
       </div>
       {weightInvalid && (
         <p id={`${id}-weight-error`} role="alert" className="text-destructive text-sm">
-          Podaj ciężar od 0 do 999,99 kg. 0 oznacza ćwiczenie bez obciążenia.
+          Podaj ciężar od 0 do 999,99 kg (najwyżej 2 miejsca po przecinku). 0 oznacza ćwiczenie bez obciążenia.
         </p>
       )}
       {repsInvalid && (

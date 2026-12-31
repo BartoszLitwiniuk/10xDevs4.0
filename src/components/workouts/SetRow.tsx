@@ -1,6 +1,6 @@
 import { CircleAlert, LoaderCircle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { workoutErrorMessage, type SetState } from "@/components/hooks/useWorkout";
+import { isFinalFailure, workoutErrorMessage, type SetState } from "@/components/hooks/useWorkout";
 import { cn } from "@/lib/utils";
 import { formatSet } from "@/lib/workout-format";
 
@@ -12,9 +12,11 @@ interface SetRowProps {
   autoFocus?: boolean;
   onEdit?: () => void;
   onRetry?: () => void;
+  /** Offered instead of the retry when repeating the save cannot help. */
+  onDelete?: () => void;
 }
 
-export function SetRow({ number, set, autoFocus = false, onEdit, onRetry }: SetRowProps) {
+export function SetRow({ number, set, autoFocus = false, onEdit, onRetry, onDelete }: SetRowProps) {
   const saving = set.status === "saving";
   const unsaved = set.status === "unsaved";
 
@@ -44,15 +46,11 @@ export function SetRow({ number, set, autoFocus = false, onEdit, onRetry }: SetR
           )}
         </Button>
         {unsaved && (
-          <Button type="button" size="touch" variant="outline" onClick={onRetry}>
-            Ponów
+          <Button type="button" size="touch" variant="outline" onClick={isFinalFailure(set) ? onDelete : onRetry}>
+            {isFinalFailure(set) ? "Usuń" : "Ponów"}
           </Button>
         )}
       </div>
-      {/* Always rendered, so that screen readers announce the change of its text. */}
-      <p role="status" className="sr-only">
-        {saving && (set.operation === "delete" ? "Usuwam serię…" : "Zapisuję serię…")}
-      </p>
       {unsaved && (
         <p role="alert" className="text-destructive flex items-start gap-2 text-sm">
           <CircleAlert className="size-5 shrink-0" />
