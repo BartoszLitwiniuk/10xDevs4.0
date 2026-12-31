@@ -3,7 +3,7 @@ project: Bartbell
 version: 1
 status: draft
 created: 2026-12-21
-updated: 2026-12-29
+updated: 2026-12-31
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -45,7 +45,7 @@ Osoby trenujące na siłowni dostają co 6–8 tygodni nowy plan jako luźny tek
 | S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | done |
 | S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | ready |
 | S-04 | previous-result-hints  | zobaczyć wyszarzony wynik z poprzedniego treningu i wybrać podpowiedziany ciężar oraz powtórzenia | S-03          | US-01, FR-009, FR-010              | proposed |
-| S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | ready |
+| S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | in-progress |
 | S-06 | raw-plan-editor        | edytować surową strukturę zaimportowanego planu w ukrytym trybie zaawansowanym        | S-02          | FR-006                             | ready |
 
 ## Streams
@@ -142,7 +142,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
   - Czy usunięcie planu wymaga potwierdzenia, skoro kasuje historię treningów (kontrargument przy FR-007)? — Owner: user. Block: no.
 - **Risk:** Mały, niezależny wycinek; dobry kandydat do równoległego uruchomienia agenta.
 - **Note (after S-02):** minimalna lista planów na `/` (nazwa = data dodania, od najnowszego) już istnieje (`listPlans`); S-05 dokłada usuwanie i potrzebne polityki DELETE.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-06: Ukryta edycja surowej struktury planu
 

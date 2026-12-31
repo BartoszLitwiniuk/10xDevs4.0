@@ -54,7 +54,7 @@ npm run dev
 - `npm run lint` - Run ESLint with type-checked rules
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
-- `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
+- `npm run smoke` - Smoke test the auth flow and plan deletion against a running server (`BASE_URL`, defaults to `http://localhost:4321`) and local Supabase
 - `npm run parse-check` - Manual check of the plan parser on fixture plans (calls OpenAI, costs money, not run in CI); put real coach plans in the gitignored `scripts/fixtures/plans/local/`
 
 ## Project Structure
@@ -174,14 +174,14 @@ Set `SUPABASE_URL`, `SUPABASE_KEY` and `OPENAI_API_KEY` in the Vercel project fo
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that checks the access rules (public sign-in page, anonymous redirect and `401`, Google sign-in redirect to Supabase) and walks a signed-in path through the password API (sign-up, sign-in, protected `/`, sign-out) over HTTP. Run it against the dev server after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that checks the access rules (public sign-in page, anonymous redirect and `401`, Google sign-in redirect to Supabase) and walks a signed-in path through the password API (sign-up, sign-in, protected `/`, plan deletion, sign-out) over HTTP. Test plans are created directly in Supabase with `create_plan`, so no OpenAI key is needed. Run it against the dev server after dependency upgrades:
 
 ```bash
 npm run dev
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
-It needs a reachable Supabase instance (local or cloud) with email confirmation disabled. Set `ALLOW_PASSWORD_AUTH=true` in `.env`, otherwise the password API returns 404 and the sign-up step fails.
+It needs the local Supabase (`npx supabase start`) with all migrations applied. The script reads `SUPABASE_URL` and `SUPABASE_KEY` from `.env` (the same values the dev server uses) and stops before creating any account when they are missing or when the host is not `localhost`/`127.0.0.1`. Set `ALLOW_PASSWORD_AUTH=true` in `.env`, otherwise the password API returns 404 and the sign-up step fails.
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Vercel adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 

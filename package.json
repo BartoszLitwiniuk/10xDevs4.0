@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs",
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.mjs",
     "parse-check": "node --env-file-if-exists=.env scripts/parse-check.mjs",
     "db:types": "supabase gen types typescript --local > src/db.types.ts"
   },

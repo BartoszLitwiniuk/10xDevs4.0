@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { ApiError, ImportPlanResponse } from "@/types";
+import { isApiError, readJson } from "@/lib/api-error";
+import type { ImportPlanResponse } from "@/types";
 
 export type ImportStatus = "idle" | "pending" | "error";
 
@@ -10,22 +11,8 @@ export interface ImportError {
   status: number | null;
 }
 
-function isApiError(value: unknown): value is ApiError {
-  if (typeof value !== "object" || value === null || !("error" in value)) return false;
-  const error = value.error;
-  return typeof error === "object" && error !== null && typeof (error as { code?: unknown }).code === "string";
-}
-
 function isImportResponse(value: unknown): value is ImportPlanResponse {
   return typeof value === "object" && value !== null && typeof (value as { id?: unknown }).id === "string";
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch (_error) {
-    return null;
-  }
 }
 
 /** Posts pasted plan text to the import endpoint once (no automatic retry) and navigates to the new plan. */
