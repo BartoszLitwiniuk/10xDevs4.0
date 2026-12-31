@@ -285,32 +285,32 @@ Każdy wiersz ładuje małą wyspę, ale wszystkie dzielą jeden pakiet JS. List
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie bez resetu: `npx supabase migration up`
-- [x] 1.2 Lint bazy bez uwag: `npx supabase db lint`
-- [x] 1.3 Lint i typy przechodzą: `npm run lint && npx astro check`
-- [x] 1.4 Build przechodzi: `npm run build`
-- [x] 1.5 Smoke z nowymi krokami przechodzi na lokalnym serwerze: `npm run smoke`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie bez resetu: `npx supabase migration up` — c8bcdce
+- [x] 1.2 Lint bazy bez uwag: `npx supabase db lint` — c8bcdce
+- [x] 1.3 Lint i typy przechodzą: `npm run lint && npx astro check` — c8bcdce
+- [x] 1.4 Build przechodzi: `npm run build` — c8bcdce
+- [x] 1.5 Smoke z nowymi krokami przechodzi na lokalnym serwerze: `npm run smoke` — c8bcdce
 
 #### Manual
 
-- [x] 1.6 Migracja zawiera tylko grant i politykę DELETE na `plans`, a jej timestamp jest wcześniejszy niż migracji w worktree S-03
+- [x] 1.6 Migracja zawiera tylko grant i politykę DELETE na `plans`, a jej timestamp jest wcześniejszy niż migracji w worktree S-03 — c8bcdce
 
 ### Phase 2: UI usuwania
 
 #### Automated
 
-- [ ] 2.1 Lint i typy przechodzą, także reguła tokenów dla nowego komponentu: `npm run lint && npx astro check`
-- [ ] 2.2 Build przechodzi: `npm run build`
-- [ ] 2.3 Smoke nadal przechodzi: `npm run smoke`
-- [ ] 2.4 Pliki S-03 nietknięte: `git diff --stat main -- ":(literal)src/pages/plans/[id]/days"` nic nie zwraca
+- [x] 2.1 Lint i typy przechodzą, także reguła tokenów dla nowego komponentu: `npm run lint && npx astro check`
+- [x] 2.2 Build przechodzi: `npm run build`
+- [x] 2.3 Smoke nadal przechodzi: `npm run smoke`
+- [x] 2.4 Pliki S-03 nietknięte: `git diff --stat main -- ":(literal)src/pages/plans/[id]/days"` nic nie zwraca
 
 #### Manual
 
-- [ ] 2.5 Na szerokości telefonu usunięcie planu działa, a „Anuluj” i Esc niczego nie usuwają
-- [ ] 2.6 Dwa plany z tego samego dnia da się odróżnić po godzinie na liście i w oknie
-- [ ] 2.7 Bez sieci okno pokazuje błąd, a po jej powrocie ponowienie usuwa plan
-- [ ] 2.8 Usunięcie planu skasowanego wcześniej w innej karcie odświeża listę bez błędu
-- [ ] 2.9 Kitchen sink pokazuje kosz, okno i stan błędu, a fokus klawiatury jest widoczny i wraca na kosz po anulowaniu
+- [x] 2.5 Na szerokości telefonu usunięcie planu działa, a „Anuluj” i Esc niczego nie usuwają
+- [x] 2.6 Dwa plany z tego samego dnia da się odróżnić po godzinie na liście i w oknie
+- [x] 2.7 Bez sieci okno pokazuje błąd, a po jej powrocie ponowienie usuwa plan
+- [x] 2.8 Usunięcie planu skasowanego wcześniej w innej karcie odświeża listę bez błędu
+- [x] 2.9 Kitchen sink pokazuje kosz, okno i stan błędu, a fokus klawiatury jest widoczny i wraca na kosz po anulowaniu
 
 ### Phase 3: Wdrożenie przed S-03
 

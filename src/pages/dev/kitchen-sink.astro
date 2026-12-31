@@ -9,6 +9,7 @@ if (!import.meta.env.DEV) {
   return new Response(null, { status: 404 });
 }
 
+// The ids are deliberately not uuids: confirming a delete here gets a 400 and never removes data.
 const plans: PlanSummary[] = [
   { id: "1", name: "28.12.2026", created_at: "2026-12-28T10:00:00Z" },
   {
@@ -28,6 +29,10 @@ const plans: PlanSummary[] = [
         <section class="flex min-w-0 flex-col gap-2">
           <h2 class="text-muted-foreground text-sm">PlanList: default (hover i fokus: najedź lub Tab)</h2>
           <PlanList plans={plans} />
+          <p class="text-muted-foreground text-sm">
+            Kosz otwiera okno usuwania. Przykładowe id nie są uuid, więc „Usuń plan” zwraca 400: przyciski są przez
+            chwilę nieaktywne (oczekiwanie), a potem okno pokazuje błąd. Żadne dane nie są usuwane.
+          </p>
         </section>
         <section class="flex min-w-0 flex-col gap-2">
           <h2 class="text-muted-foreground text-sm">PlanList: empty</h2>
@@ -52,7 +57,8 @@ const plans: PlanSummary[] = [
         </section>
       </div>
       <p class="text-muted-foreground text-sm">
-        Loading: N/A (strona SSR). Disabled: N/A na widoku /, pokazany dla samego Button.
+        Loading: N/A dla listy (strona SSR). Disabled: na widoku / tylko w oknie usuwania podczas oczekiwania, poza tym
+        pokazany dla samego Button.
       </p>
     </main>
   </div>

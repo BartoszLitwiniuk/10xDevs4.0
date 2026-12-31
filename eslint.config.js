@@ -76,6 +76,7 @@ const tokenOnlyFiles = [
   "src/pages/index.astro",
   "src/pages/dev/kitchen-sink.astro",
   "src/components/plans/PlanList.astro",
+  "src/components/plans/DeletePlanButton.tsx",
 ];
 
 // Hex and CSS color functions, arbitrary values (not variants like data-[state=open]:), Tailwind palette colors.
