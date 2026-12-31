@@ -316,11 +316,11 @@ Każdy wiersz ładuje małą wyspę, ale wszystkie dzielą jeden pakiet JS. List
 
 #### Automated
 
-- [x] 3.1 Próbny push pokazuje tylko migrację S-05: `npx supabase db push --dry-run`
-- [ ] 3.2 Checki `ci` i `smoke` na PR są zielone: `gh pr checks`
+- [x] 3.1 Próbny push pokazuje tylko migrację S-05: `npx supabase db push --dry-run` — ac47221
+- [x] 3.2 Checki `ci` i `smoke` na PR są zielone: `gh pr checks` — ac47221
 
 #### Manual
 
-- [x] 3.3 Użytkownik zatwierdził `npx supabase db push` i migracja jest zastosowana
-- [ ] 3.4 Na preview, na telefonie, usunięcie testowego planu działa, a pozostałe plany zostają
-- [ ] 3.5 PR S-05 jest scalony do `main` przed PR S-03
+- [x] 3.3 Użytkownik zatwierdził `npx supabase db push` i migracja jest zastosowana — ac47221
+- [x] 3.4 Na preview, na telefonie, usunięcie testowego planu działa, a pozostałe plany zostają — ac47221
+- [x] 3.5 PR S-05 jest scalony do `main` przed PR S-03 — ac47221
