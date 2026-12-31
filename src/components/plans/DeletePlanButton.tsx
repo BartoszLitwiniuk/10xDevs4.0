@@ -76,6 +76,10 @@ export function DeletePlanButton({ planId, planName, addedAt }: DeletePlanButton
             {errorMessage(error)}
           </p>
         )}
+        {/* Always rendered, so that screen readers announce the change of its text. */}
+        <p role="status" className="sr-only">
+          {pending && "Usuwam plan…"}
+        </p>
         <AlertDialogFooter>
           <AlertDialogCancel size="touch" disabled={pending}>
             Anuluj

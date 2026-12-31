@@ -15,8 +15,9 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error("Smoke test needs SUPABASE_URL and SUPABASE_KEY (set them in .env).");
   process.exit(1);
 }
-if (!URL.canParse(SUPABASE_URL) || !["localhost", "127.0.0.1"].includes(new URL(SUPABASE_URL).hostname)) {
-  console.error("Smoke test runs only against local Supabase: SUPABASE_URL must point to localhost or 127.0.0.1.");
+const isLocal = (url) => URL.canParse(url) && ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
+if (!isLocal(SUPABASE_URL) || !isLocal(BASE_URL)) {
+  console.error("Smoke test runs only locally: SUPABASE_URL and BASE_URL must point to localhost or 127.0.0.1.");
   process.exit(1);
 }
 

@@ -9,6 +9,9 @@ export interface DeleteError {
   message: string | null;
 }
 
+/** A weak signal must not lock the dialog; retrying is safe, because a delete that did go through answers 404. */
+const TIMEOUT_MS = 15_000;
+
 /** Deletes a plan with one request (no automatic retry) and reloads the plan list. */
 export function useDeletePlan(planId: string) {
   const [status, setStatus] = useState<DeleteStatus>("idle");
@@ -25,7 +28,10 @@ export function useDeletePlan(planId: string) {
 
     let response: Response;
     try {
-      response = await fetch(`/api/plans/${encodeURIComponent(planId)}`, { method: "DELETE" });
+      response = await fetch(`/api/plans/${encodeURIComponent(planId)}`, {
+        method: "DELETE",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
     } catch (_error) {
       setError({ code: "network_error", message: null });
       setStatus("error");
@@ -33,6 +39,8 @@ export function useDeletePlan(planId: string) {
     }
 
     if (response.status === 401) {
+      // Going back from the sign-in page may restore this page as it was: do not leave the dialog locked.
+      reset();
       window.location.assign("/auth/signin");
       return;
     }

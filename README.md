@@ -134,7 +134,7 @@ Plan import parses the pasted text with an OpenAI model. Set `OPENAI_API_KEY` in
 
 ### Email confirmation in local development
 
-The password API used by the smoke test needs sign-in right after sign-up. Local Supabase (`supabase/config.toml`) has email confirmation off; for a cloud project used locally:
+The password API needs sign-in right after sign-up. Local Supabase (`supabase/config.toml`) has email confirmation off, and the smoke test runs only against it. To use the password API by hand with a cloud project:
 
 1. Open the Supabase dashboard for your project
 2. Go to **Authentication → Email → Confirm email**
@@ -181,7 +181,7 @@ npm run dev
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
-It needs the local Supabase (`npx supabase start`) with all migrations applied. The script reads `SUPABASE_URL` and `SUPABASE_KEY` from `.env` (the same values the dev server uses) and stops before creating any account when they are missing or when the host is not `localhost`/`127.0.0.1`. Set `ALLOW_PASSWORD_AUTH=true` in `.env`, otherwise the password API returns 404 and the sign-up step fails.
+It needs the local Supabase (`npx supabase start`) with all migrations applied. The script reads `SUPABASE_URL` and `SUPABASE_KEY` from `.env` (the same values the dev server uses) and stops before creating any account when they are missing or when the host of `SUPABASE_URL` or `BASE_URL` is not `localhost`/`127.0.0.1`. The dev server also reads `.env.local`, which overrides `.env`: it must not point to a cloud project during the smoke test. Set `ALLOW_PASSWORD_AUTH=true` in `.env`, otherwise the password API returns 404 and the sign-up step fails.
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Vercel adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
