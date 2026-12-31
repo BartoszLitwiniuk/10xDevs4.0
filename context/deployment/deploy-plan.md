@@ -111,7 +111,7 @@ Plan import / LLM key, Google OAuth (FR-001: the app currently has email+passwor
 | Env vars (Preview) | `SUPABASE_URL`, `SUPABASE_KEY`, `OPENAI_API_KEY` (Secret), same Supabase project as production |
 | Database migrations (production Supabase) | `20261228120000_plan_import` applied 2026-12-28 with `npx supabase db push` (change `plan-import`): `plans`, `plan_days`, `plan_exercises`, `import_failures`, `create_plan`; `20261231120000_plan_delete` applied 2026-12-31 (change `plan-list-and-delete`): DELETE grant and owner policy on `plans`; `20261231173000_workout_set_logging` applied 2026-12-31 (change `workout-set-logging`): `workouts`, `workout_sets` |
 | Deployment Protection | Vercel Authentication on by default: deployment URLs redirect to Vercel SSO; the production alias is public |
-| Current production | `bartbell-lyzf5bwjg-bartbell.vercel.app`: the first deployment from `main` via Vercel Git (merge of PR #1, `978e4f2`), region `fra1` |
+| Current production | The latest merge to `main`, deployed by Vercel Git in region `fra1`; check with `npx vercel inspect https://bartbell.vercel.app` |
 | Deploy path | Vercel Git integration with `BartoszLitwiniuk/10xDevs4.0` (public repo): every PR gets a preview, merge to `main` deploys production. `main` is protected: PR required (0 approvals), required checks `ci` + `smoke` (strict), no force-push or deletion, `enforce_admins: false` |
 | Supabase region | `eu-central-1` (Frankfurt), the same region as the Vercel functions (`fra1`) |
 | Sign-in check | 2026-12-20: user created an account, signed in, `/dashboard` renders on production |
