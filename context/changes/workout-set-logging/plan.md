@@ -366,18 +366,18 @@ Apply the migration to hosted Supabase, verify on a real phone, and update the p
 
 #### Automated
 
-- [ ] 1.1 S-03 migration timestamp is the latest in `supabase/migrations/` and `20261231120000_plan_delete.sql` is present
-- [ ] 1.2 Migration applies without a reset: `npx supabase migration up`
-- [ ] 1.3 Database lint reports no errors: `npx supabase db lint`
-- [ ] 1.4 Type checking passes: `npx astro check`
-- [ ] 1.5 Linting passes: `npm run lint`
+- [x] 1.1 S-03 migration timestamp is the latest in `supabase/migrations/` and `20261231120000_plan_delete.sql` is present
+- [x] 1.2 Migration applies without a reset: `npx supabase migration up`
+- [x] 1.3 Database lint reports no errors: `npx supabase db lint`
+- [x] 1.4 Type checking passes: `npx astro check`
+- [x] 1.5 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.6 In SQL as user A: a set for an exercise of another day, a set in a finished workout, and a second unfinished workout for the same day are all rejected
-- [ ] 1.7 In SQL as user B: A's workouts and sets are not visible, and updating or deleting them affects 0 rows
-- [ ] 1.8 In SQL as user A: updating `workout_id`, `exercise_id` or `user_id` is denied, while updating `weight_kg` in a finished workout works
-- [ ] 1.9 Deleting a plan removes its workouts and sets
+- [x] 1.6 In SQL as user A: a set for an exercise of another day, a set in a finished workout, and a second unfinished workout for the same day are all rejected
+- [x] 1.7 In SQL as user B: A's workouts and sets are not visible, and updating or deleting them affects 0 rows
+- [x] 1.8 In SQL as user A: updating `workout_id`, `exercise_id` or `user_id` is denied, while updating `weight_kg` in a finished workout works
+- [x] 1.9 Deleting a plan removes its workouts and sets
 
 ### Phase 2: Service, API and smoke
 

@@ -43,7 +43,7 @@ Osoby trenujące na siłowni dostają co 6–8 tygodni nowy plan jako luźny tek
 | ---- | ---------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------- | -------- |
 | S-01 | google-sign-in         | zalogować się kontem Google (pierwsze logowanie zakłada konto); bez logowania widzi tylko ekran logowania | —             | FR-001, Access Control             | done |
 | S-02 | plan-import            | wkleić tekstowy plan i zobaczyć jednostki z ćwiczeniami oraz listę nierozpoznanych linii | —             | US-01, FR-003, FR-004, FR-008, NFR (import < 60 s) | done |
-| S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | planning |
+| S-03 | workout-set-logging    | przejść trening jednostki, dodając/edytując/usuwając serie zapisywane od razu, i zakończyć trening | S-02          | US-01, FR-009, FR-011, FR-012, NFR (seria nie ginie) | in-progress |
 | S-04 | previous-result-hints  | zobaczyć wyszarzony wynik z poprzedniego treningu i wybrać podpowiedziany ciężar oraz powtórzenia | S-03          | US-01, FR-009, FR-010              | proposed |
 | S-05 | plan-list-and-delete   | zobaczyć listę swoich planów i usunąć plan                                            | S-02          | FR-002, FR-007                     | done |
 | S-06 | raw-plan-editor        | edytować surową strukturę zaimportowanego planu w ukrytym trybie zaawansowanym        | S-02          | FR-006                             | ready |
@@ -115,7 +115,7 @@ Brak. Każda brakująca warstwa (tabele + RLS, trasy API, minimalne logowanie b�
 - **Unknowns:**
   - Co się dzieje z niezakończonym treningiem, gdy użytkownik wraca następnego dnia (kontynuacja czy nowe wykonanie)? — Owner: user. Block: no.
 - **Risk:** Gwiazda przewodnia; trwałość każdej zmiany i izolacja danych (RLS) to tu rdzeń, a dodanie serii musi zajmować kilka sekund na telefonie.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-04: Poprzedni wynik i podpowiedzi
 
