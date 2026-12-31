@@ -13,10 +13,10 @@ export function isApiError(value: unknown): value is ApiError {
   return typeof error === "object" && error !== null && typeof (error as { code?: unknown }).code === "string";
 }
 
-/** Reads a response body as JSON; null when it is empty or not valid JSON. */
-export async function readJson(response: Response): Promise<unknown> {
+/** Reads a request or response body as JSON; null when it is empty or not valid JSON. */
+export async function readJson(message: Request | Response): Promise<unknown> {
   try {
-    return await response.json();
+    return await message.json();
   } catch (_error) {
     return null;
   }
