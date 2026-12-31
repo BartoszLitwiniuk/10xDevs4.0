@@ -366,53 +366,53 @@ Apply the migration to hosted Supabase, verify on a real phone, and update the p
 
 #### Automated
 
-- [x] 1.1 S-03 migration timestamp is the latest in `supabase/migrations/` and `20261231120000_plan_delete.sql` is present — 28e8f74
-- [x] 1.2 Migration applies without a reset: `npx supabase migration up` — 28e8f74
-- [x] 1.3 Database lint reports no errors: `npx supabase db lint` — 28e8f74
-- [x] 1.4 Type checking passes: `npx astro check` — 28e8f74
-- [x] 1.5 Linting passes: `npm run lint` — 28e8f74
+- [x] 1.1 S-03 migration timestamp is the latest in `supabase/migrations/` and `20261231120000_plan_delete.sql` is present — a162d62
+- [x] 1.2 Migration applies without a reset: `npx supabase migration up` — a162d62
+- [x] 1.3 Database lint reports no errors: `npx supabase db lint` — a162d62
+- [x] 1.4 Type checking passes: `npx astro check` — a162d62
+- [x] 1.5 Linting passes: `npm run lint` — a162d62
 
 #### Manual
 
-- [x] 1.6 In SQL as user A: a set for an exercise of another day, a set in a finished workout, and a second unfinished workout for the same day are all rejected — 28e8f74
-- [x] 1.7 In SQL as user B: A's workouts and sets are not visible, and updating or deleting them affects 0 rows — 28e8f74
-- [x] 1.8 In SQL as user A: updating `workout_id`, `exercise_id` or `user_id` is denied, while updating `weight_kg` in a finished workout works — 28e8f74
-- [x] 1.9 Deleting a plan removes its workouts and sets — 28e8f74
+- [x] 1.6 In SQL as user A: a set for an exercise of another day, a set in a finished workout, and a second unfinished workout for the same day are all rejected — a162d62
+- [x] 1.7 In SQL as user B: A's workouts and sets are not visible, and updating or deleting them affects 0 rows — a162d62
+- [x] 1.8 In SQL as user A: updating `workout_id`, `exercise_id` or `user_id` is denied, while updating `weight_kg` in a finished workout works — a162d62
+- [x] 1.9 Deleting a plan removes its workouts and sets — a162d62
 
 ### Phase 2: Service, API and smoke
 
 #### Automated
 
-- [x] 2.1 Type checking passes: `npx astro check`
-- [x] 2.2 Linting passes: `npm run lint`
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 Smoke passes against local Supabase, including the new steps: `BASE_URL=http://localhost:4321 npm run smoke`
-- [x] 2.5 `src/lib/services/plans.ts` has no changes from this branch: `git diff feature/S05-plan-list-and-delete -- src/lib/services/plans.ts` is empty (after the S-05 merge, compare with `origin/main` instead)
+- [x] 2.1 Type checking passes: `npx astro check` — c04c842
+- [x] 2.2 Linting passes: `npm run lint` — c04c842
+- [x] 2.3 Build passes: `npm run build` — c04c842
+- [x] 2.4 Smoke passes against local Supabase, including the new steps: `BASE_URL=http://localhost:4321 npm run smoke` — c04c842
+- [x] 2.5 `src/lib/services/plans.ts` has no changes from this branch: `git diff feature/S05-plan-list-and-delete -- src/lib/services/plans.ts` is empty (after the S-05 merge, compare with `origin/main` instead) — c04c842
 
 #### Manual
 
-- [x] 2.6 After a plan is deleted, saving a set returns 404 with a body of exactly `{ "error": { "code", "message" } }` and a message a user can understand
+- [x] 2.6 After a plan is deleted, saving a set returns 404 with a body of exactly `{ "error": { "code", "message" } }` and a message a user can understand — c04c842
 
 ### Phase 3: Workout screen
 
 #### Automated
 
-- [ ] 3.1 Type checking passes: `npx astro check`
-- [ ] 3.2 Linting passes, with the day page and workout components on `tokenOnlyFiles`: `npm run lint`
-- [ ] 3.3 Build passes: `npm run build`
-- [ ] 3.4 Smoke still passes: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 3.1 Type checking passes: `npx astro check`
+- [x] 3.2 Linting passes, with the day page and workout components on `tokenOnlyFiles`: `npm run lint`
+- [x] 3.3 Build passes: `npm run build`
+- [x] 3.4 Smoke still passes: `BASE_URL=http://localhost:4321 npm run smoke`
 
 #### Manual
 
-- [ ] 3.5 For targets 15 · 12 · 10 · 8, after saving 60 kg × 15 the set 2 form shows 60 and 12, and set 5 has empty reps
-- [ ] 3.6 `22,5` and `22.5` both save as 22,5 kg, weight 0 shows "bez obciążenia", and an empty weight is rejected
-- [ ] 3.7 With DevTools offline, a set becomes "Niezapisana", finishing is blocked, closing the tab warns, and "Ponów" after reconnecting saves exactly one set
-- [ ] 3.8 Closing and reopening the tab before finishing shows all saved sets
-- [ ] 3.9 With `started_at` moved to yesterday, the page asks what to do, and both choices work
-- [ ] 3.10 After finishing, 800 kg can be corrected to 80 kg, also after leaving and reopening the page
-- [ ] 3.11 An unfinished workout whose only set was deleted stays, and can be finished
-- [ ] 3.12 Deleting the plan in another tab and then saving a set shows the "trening już nie istnieje" screen
-- [ ] 3.13 Kitchen sink states look right at 375px width, and the keyboard focus is visible
+- [x] 3.5 For targets 15 · 12 · 10 · 8, after saving 60 kg × 15 the set 2 form shows 60 and 12, and set 5 has empty reps
+- [x] 3.6 `22,5` and `22.5` both save as 22,5 kg, weight 0 shows "bez obciążenia", and an empty weight is rejected
+- [x] 3.7 With DevTools offline, a set becomes "Niezapisana", finishing is blocked, closing the tab warns, and "Ponów" after reconnecting saves exactly one set
+- [x] 3.8 Closing and reopening the tab before finishing shows all saved sets
+- [x] 3.9 With `started_at` moved to yesterday, the page asks what to do, and both choices work
+- [x] 3.10 After finishing, 800 kg can be corrected to 80 kg, also after leaving and reopening the page
+- [x] 3.11 An unfinished workout whose only set was deleted stays, and can be finished
+- [x] 3.12 Deleting the plan in another tab and then saving a set shows the "trening już nie istnieje" screen
+- [x] 3.13 Kitchen sink states look right at 375px width, and the keyboard focus is visible
 
 ### Phase 4: Deploy and docs
 

@@ -1,9 +1,13 @@
 ---
-// Dev-only visual gate: every state of the plans view side by side, rendered with the real components.
+// Dev-only visual gate: every state of the plans and workout views side by side, rendered with the real components.
 import PlanList from "@/components/plans/PlanList.astro";
 import { Button } from "@/components/ui/button";
+import type { SetState } from "@/components/hooks/useWorkout";
+import { SetForm } from "@/components/workouts/SetForm";
+import { SetRow } from "@/components/workouts/SetRow";
+import { WorkoutGone, WorkoutView } from "@/components/workouts/WorkoutView";
 import Layout from "@/layouts/Layout.astro";
-import type { PlanSummary } from "@/types";
+import type { PlanDayDetail, PlanSummary, Workout } from "@/types";
 
 if (!import.meta.env.DEV) {
   return new Response(null, { status: 404 });
@@ -19,6 +23,50 @@ const plans: PlanSummary[] = [
   },
   { id: "3", name: "PlanBezSpacji".repeat(5), created_at: "2026-09-08T10:00:00Z" },
 ];
+
+const exercises: PlanDayDetail["exercises"] = [
+  {
+    id: "e1",
+    name: "Wyciskanie sztangi na ławce płaskiej",
+    position: 0,
+    target_sets: [{ reps: 15 }, { reps: 12 }, { reps: 10 }, { reps: 8 }],
+    note: null,
+  },
+  {
+    id: "e2",
+    name: "Podciąganie",
+    position: 1,
+    target_sets: [{ reps: null }, { reps: null }],
+    note: "2 równe serie blisko upadku",
+  },
+];
+
+// Not uuids either: starting, saving or finishing here gets a 400 and never changes data.
+const activeWorkout: Workout = {
+  id: "w1",
+  day_id: "d1",
+  started_at: "2026-12-28T17:00:00Z",
+  finished_at: null,
+  sets: [
+    { id: "s1", exercise_id: "e1", position: 0, weight_kg: 60, reps: 15 },
+    { id: "s2", exercise_id: "e2", position: 0, weight_kg: 0, reps: 9 },
+  ],
+};
+const finishedWorkout: Workout = { ...activeWorkout, id: "w2", finished_at: "2026-12-28T18:10:00Z" };
+
+const savedSet: SetState = {
+  id: "s1",
+  exercise_id: "e1",
+  position: 0,
+  weight_kg: 22.5,
+  reps: 10,
+  status: "saved",
+  operation: "save",
+  created: true,
+  error: null,
+};
+const networkError = { code: "network_error", message: null };
+const noop = () => undefined;
 ---
 
 <Layout title="Kitchen sink — Bartbell">
@@ -54,6 +102,72 @@ const plans: PlanSummary[] = [
           <Button size="touch" variant="outline" disabled>
             Wyloguj
           </Button>
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">SetRow: saved, saving, unsaved, nieudane usunięcie</h2>
+          <SetRow number={1} set={savedSet} />
+          <SetRow number={2} set={{ ...savedSet, status: "saving" }} />
+          <SetRow number={3} set={{ ...savedSet, status: "unsaved", error: networkError }} />
+          <SetRow number={4} set={{ ...savedSet, status: "unsaved", operation: "delete", error: networkError }} />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">SetForm: empty, prefilled (edycja), invalid</h2>
+          <SetForm label="Seria 1" initialWeight="" initialReps="" onSave={noop} onCancel={noop} />
+          <SetForm
+            label="Seria 2"
+            initialWeight="22,5"
+            initialReps="10"
+            onSave={noop}
+            onCancel={noop}
+            onDelete={noop}
+          />
+          <SetForm
+            label="Seria 3"
+            initialWeight="abc"
+            initialReps=""
+            onSave={noop}
+            onCancel={noop}
+            initiallySubmitted
+          />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">WorkoutView: brak treningu</h2>
+          <WorkoutView client:load dayId="d1" exercises={exercises} initialWorkout={null} startedOnAnotherDay={false} />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">WorkoutView: w trakcie (zapis zwraca 400 i pokazuje błąd)</h2>
+          <WorkoutView
+            client:load
+            dayId="d1"
+            exercises={exercises}
+            initialWorkout={activeWorkout}
+            startedOnAnotherDay={false}
+          />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">WorkoutView: niezakończony z innego dnia</h2>
+          <WorkoutView
+            client:load
+            dayId="d1"
+            exercises={exercises}
+            initialWorkout={{ ...activeWorkout, id: "w3" }}
+            startedOnAnotherDay
+          />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">WorkoutView: zakończony</h2>
+          <WorkoutView
+            client:load
+            dayId="d1"
+            exercises={exercises}
+            initialWorkout={finishedWorkout}
+            startedOnAnotherDay={false}
+          />
+        </section>
+        <section class="flex min-w-0 flex-col gap-2">
+          <h2 class="text-muted-foreground text-sm">WorkoutView: brak ćwiczeń, trening usunięty</h2>
+          <WorkoutView client:load dayId="d1" exercises={[]} initialWorkout={null} startedOnAnotherDay={false} />
+          <WorkoutGone />
         </section>
       </div>
       <p class="text-muted-foreground text-sm">

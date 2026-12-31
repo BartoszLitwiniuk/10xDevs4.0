@@ -1,45 +1,63 @@
 ---
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CircleAlert } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { WorkoutView } from "@/components/workouts/WorkoutView";
 import Layout from "@/layouts/Layout.astro";
-import { createClient } from "@/lib/supabase";
 import { getPlanDay } from "@/lib/services/plans";
-import type { TargetSet } from "@/types";
+import { getDayWorkout, startedOnAnotherDay } from "@/lib/services/workouts";
+import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 const { id, dayId } = Astro.params;
 const day = supabase && id && dayId ? await getPlanDay(supabase, id, dayId) : null;
-if (!day) {
+if (!supabase || !day) {
   return new Response(null, { status: 404 });
 }
 
-/** "15 · 12 · 10 · 8"; "4 × ?" when no set has a number; "?" for each unknown set otherwise. */
-function formatTargetSets(sets: TargetSet[]): string {
-  if (sets.every((set) => set.reps === null)) return `${sets.length} × ?`;
-  return sets.map((set) => (set.reps === null ? "?" : String(set.reps))).join(" · ");
+// A failed query must not look like "no workout yet": undefined shows an error instead.
+let workout: Awaited<ReturnType<typeof getDayWorkout>> | undefined;
+try {
+  workout = await getDayWorkout(supabase, day.id);
+} catch (error) {
+  console.error("day view: getDayWorkout failed", error instanceof Error ? error.message : error);
 }
+
+// The browser must not restore an old copy on Back: it would hide sets saved since.
+Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <Layout title={`${day.name} — Bartbell`}>
-  <div class="bg-cosmic min-h-screen p-4 text-white">
+  <div class="bg-cosmic min-h-screen p-4">
     <main class="mx-auto flex w-full max-w-md flex-col gap-6 py-4">
       <a
         href={`/plans/${day.plan_id}`}
-        class="flex min-h-12 w-fit items-center gap-2 text-sm text-blue-100/80 hover:text-white"
+        class="text-muted-foreground hover:text-foreground flex min-h-12 w-fit items-center gap-2 text-sm"
       >
         <ArrowLeft className="size-4" />
         Plan {day.plan_name}
       </a>
-      <h1 class="text-2xl font-bold break-words">{day.name}</h1>
+      <h1 class="text-2xl font-bold wrap-anywhere">{day.name}</h1>
 
-      <ol class="flex flex-col gap-3">
-        {day.exercises.map((exercise) => (
-          <li class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-xl">
-            <p class="font-semibold break-words">{exercise.name}</p>
-            <p class="mt-1 text-lg text-blue-100">{formatTargetSets(exercise.target_sets)}</p>
-            {exercise.note && <p class="mt-1 text-sm break-words text-blue-100/60">{exercise.note}</p>}
-          </li>
-        ))}
-      </ol>
+      {workout === undefined ? (
+        <div class="flex flex-col gap-3">
+          <p role="alert" class="text-destructive flex items-center justify-center gap-2 py-4">
+            <CircleAlert className="size-5 shrink-0" />
+            Nie udało się wczytać treningu
+          </p>
+          <a href={Astro.url.pathname} class:list={cn(buttonVariants({ variant: "outline", size: "touch" }))}>
+            Spróbuj ponownie
+          </a>
+        </div>
+      ) : (
+        <WorkoutView
+          client:load
+          dayId={day.id}
+          exercises={day.exercises}
+          initialWorkout={workout}
+          startedOnAnotherDay={workout?.finished_at === null && startedOnAnotherDay(workout.started_at, new Date())}
+        />
+      )}
     </main>
   </div>
 </Layout>
