@@ -418,11 +418,11 @@ Apply the migration to hosted Supabase, verify on a real phone, and update the p
 
 #### Automated
 
-- [x] 4.1 Hosted Supabase lists the S-03 migration as applied: `npx supabase migration list`
-- [ ] 4.2 PR checks `ci` and `smoke` are green: `gh pr checks`
+- [x] 4.1 Hosted Supabase lists the S-03 migration as applied: `npx supabase migration list` — 8d6018d
+- [x] 4.2 PR checks `ci` and `smoke` are green: `gh pr checks` — 8d6018d
 
 #### Manual
 
-- [ ] 4.3 On a phone, on the Vercel preview: a whole workout from start to "Zakończ trening" works, and a typical set takes a few seconds
-- [ ] 4.4 A second Google account gets 404 on the first account's day page
-- [ ] 4.5 After the merge, one workout on production saves and is still there after a reload
+- [x] 4.3 On a phone, on the Vercel preview: a whole workout from start to "Zakończ trening" works, and a typical set takes a few seconds — 8d6018d
+- [x] 4.4 A second Google account gets 404 on the first account's day page — 8d6018d
+- [x] 4.5 After the merge, one workout on production saves and is still there after a reload — 8d6018d
