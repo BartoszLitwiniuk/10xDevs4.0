@@ -1,4 +1,4 @@
-// Shared entities and DTOs for plan import and plan read models.
+// Shared entities and DTOs for plan import, plan read models and workouts.
 
 /** One target set of an exercise; `reps` is null when the plan gives no number (e.g. "4 sets close to failure"). */
 export interface TargetSet {
@@ -60,6 +60,33 @@ export interface PlanDayDetail {
 export interface ImportPlanResponse {
   id: string;
 }
+
+/** One logged set; `weight_kg` 0 means no added load. */
+export interface WorkoutSet {
+  id: string;
+  exercise_id: string;
+  position: number;
+  weight_kg: number;
+  reps: number;
+}
+
+/** One execution of a plan day (FR-011); `finished_at` is null while it is in progress. */
+export interface Workout {
+  id: string;
+  day_id: string;
+  started_at: string;
+  finished_at: string | null;
+  sets: WorkoutSet[];
+}
+
+export interface StartWorkoutRequest {
+  day_id: string;
+}
+
+/** `id` comes from the browser, so repeating a failed save cannot create a duplicate. */
+export type CreateSetRequest = WorkoutSet;
+
+export type UpdateSetRequest = Pick<WorkoutSet, "weight_kg" | "reps">;
 
 /** JSON error body returned by API routes; `code` is snake_case. */
 export interface ApiError {

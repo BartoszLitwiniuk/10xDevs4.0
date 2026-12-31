@@ -91,6 +91,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"workout_sets": {
+                  Row: {
+                    "created_at": string,"exercise_id": string,"id": string,"position": number,"reps": number,"user_id": string,"weight_kg": number,"workout_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"exercise_id": string,"id"?: string,"position": number,"reps": number,"user_id"?: string,"weight_kg": number,"workout_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"exercise_id"?: string,"id"?: string,"position"?: number,"reps"?: number,"user_id"?: string,"weight_kg"?: number,"workout_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_sets_exercise_id_fkey"
+      columns: ["exercise_id"]
+isOneToOne: false
+      referencedRelation: "plan_exercises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_sets_workout_id_fkey"
+      columns: ["workout_id"]
+isOneToOne: false
+      referencedRelation: "workouts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workouts": {
+                  Row: {
+                    "day_id": string,"finished_at": string | null,"id": string,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day_id": string,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "day_id"?: string,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workouts_day_id_fkey"
+      columns: ["day_id"]
+isOneToOne: false
+      referencedRelation: "plan_days"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {

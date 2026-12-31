@@ -3,9 +3,12 @@
 // the Google sign-in start (302 to the Supabase authorize URL), a signed-in path through the
 // password API, which is kept for CI/local only (the UI is Google-only), the deterministic paths of
 // plan import (empty text -> 400 before any model call, so no OpenAI key is needed; /plans/new access),
-// and plan deletion (own plan with its cascade, other user's plan, invalid id).
+// plan deletion (own plan with its cascade, other user's plan, invalid id) and workouts (start, idempotent
+// set save, edit, finish, delete, other user's workout, saving after the plan was deleted).
 // Zero dependencies on purpose. Run against a live server and local Supabase:
 // BASE_URL=http://localhost:4321 npm run smoke
+
+import { randomUUID } from "node:crypto";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const { SUPABASE_URL, SUPABASE_KEY } = process.env;
@@ -55,12 +58,13 @@ async function request(path, { method = "GET", form, json } = {}) {
   });
   storeCookies(response);
   const isJson = response.headers.get("content-type")?.includes("application/json");
-  const errorCode = isJson ? (await response.json())?.error?.code : undefined;
+  const data = isJson ? await response.json() : undefined;
+  const errorCode = data?.error?.code;
   const body = isJson ? "" : await response.text();
   // Locations may be absolute (http://localhost:4321/auth/signin) or relative; compare same-origin ones as paths.
   let location = response.headers.get("location") ?? "";
   if (location.startsWith(BASE_URL)) location = location.slice(BASE_URL.length) || "/";
-  return { status: response.status, location, errorCode, body };
+  return { status: response.status, location, errorCode, data, body };
 }
 
 // Calls Supabase directly, bypassing the app and its cookies; throws on any non-2xx answer.
@@ -132,11 +136,27 @@ const UNKNOWN_PLAN_ID = "00000000-0000-4000-8000-000000000000";
 let plan;
 let otherPlan;
 
+// Set by the "workout starts" step; the set id is chosen by the client, as in the app.
+let workout;
+const setId = randomUUID();
+
+const startWorkout = (dayId) => request("/api/workouts", { method: "POST", json: { day_id: dayId } });
+const finishWorkout = () => request(`/api/workouts/${workout.id}/finish`, { method: "POST" });
+const updateSet = (values) => request(`/api/workout-sets/${setId}`, { method: "PATCH", json: values });
+const deleteSet = () => request(`/api/workout-sets/${setId}`, { method: "DELETE" });
+const saveSet = (values) =>
+  request(`/api/workouts/${workout.id}/sets`, {
+    method: "POST",
+    json: { id: setId, exercise_id: plan.days[0].exercises[0].id, position: 0, weight_kg: 60, reps: 12, ...values },
+  });
+const signIn = (credentials) => request("/api/auth/signin", { method: "POST", form: credentials });
+
 const deletePlan = (id) => request(`/api/plans/${id}`, { method: "DELETE" });
 
 // Each step: [name, run, expected]; expected may be a function when it depends on earlier steps.
 // expected: status, plus optional location (prefix), locationExact (whole value), locationIncludes (substring)
-// errorCode (the `error.code` of a JSON error body), bodyIncludes (substring of a non-JSON body)
+// errorCode (the `error.code` of a JSON error body shaped exactly { error: { code, message } }),
+// check (predicate on a JSON body), bodyIncludes (substring of a non-JSON body)
 // or rows (number of rows read directly from Supabase; such steps have no HTTP status)
 const steps = [
   ["signin page renders", () => request("/auth/signin"), { status: 200 }],
@@ -195,6 +215,88 @@ const steps = [
     async () => ({ rows: await countRows(otherAccount, "plans", [otherPlan.id]) }),
     { rows: 1 },
   ],
+  [
+    "day page renders",
+    () => request(`/plans/${plan.id}/days/${plan.days[0].id}`),
+    { status: 200, bodyIncludes: "Smoke przysiad" },
+  ],
+  [
+    "workout starts",
+    async () => {
+      const started = await startWorkout(plan.days[0].id);
+      workout = started.data;
+      return started;
+    },
+    { status: 201, check: (data) => data.finished_at === null && data.sets.length === 0 },
+  ],
+  ["set is saved", () => saveSet({ weight_kg: 22.5 }), { status: 201, check: (data) => data.weight_kg === 22.5 }],
+  [
+    "repeated set save overwrites instead of duplicating",
+    () => saveSet({ weight_kg: 60 }),
+    { status: 200, check: (data) => data.id === setId && data.weight_kg === 60 },
+  ],
+  [
+    "repeated start returns the same workout with one set",
+    () => startWorkout(plan.days[0].id),
+    { status: 200, check: (data) => data.id === workout.id && data.sets.length === 1 && data.sets[0].weight_kg === 60 },
+  ],
+  ["set rejects negative weight", () => saveSet({ weight_kg: -1 }), { status: 400, errorCode: "validation_error" }],
+  [
+    "set is edited",
+    () => updateSet({ weight_kg: 62.5, reps: 10 }),
+    { status: 200, check: (data) => data.weight_kg === 62.5 && data.reps === 10 },
+  ],
+  ["another user signs in", () => signIn(otherAccount), { status: 302, locationExact: "/" }],
+  [
+    "set edit hides another user's set",
+    () => updateSet({ weight_kg: 1, reps: 1 }),
+    { status: 404, errorCode: "set_not_found" },
+  ],
+  ["set delete hides another user's set", deleteSet, { status: 404, errorCode: "set_not_found" }],
+  [
+    "set save hides another user's workout",
+    () => saveSet({ id: randomUUID() }),
+    { status: 404, errorCode: "workout_not_found" },
+  ],
+  ["workout finish hides another user's workout", finishWorkout, { status: 404, errorCode: "workout_not_found" }],
+  [
+    "workout start hides another user's day",
+    () => startWorkout(plan.days[0].id),
+    { status: 404, errorCode: "day_not_found" },
+  ],
+  ["first user signs in again", () => signIn(account), { status: 302, locationExact: "/" }],
+  [
+    "another user changed nothing",
+    () => startWorkout(plan.days[0].id),
+    {
+      status: 200,
+      check: (data) => data.id === workout.id && data.sets.length === 1 && data.sets[0].weight_kg === 62.5,
+    },
+  ],
+  ["workout finishes", finishWorkout, { status: 200, check: (data) => typeof data.finished_at === "string" }],
+  [
+    "finished workout rejects a new set",
+    () => saveSet({ id: randomUUID() }),
+    { status: 409, errorCode: "workout_finished" },
+  ],
+  [
+    "set is edited after finishing",
+    () => updateSet({ weight_kg: 80, reps: 8 }),
+    { status: 200, check: (data) => data.weight_kg === 80 },
+  ],
+  ["set is deleted", deleteSet, { status: 204 }],
+  ["repeated set delete finds nothing", deleteSet, { status: 404, errorCode: "set_not_found" }],
+  [
+    "new workout starts after finishing",
+    async () => {
+      const previousId = workout.id;
+      const started = await startWorkout(plan.days[0].id);
+      workout = started.data;
+      return { ...started, data: { isNew: workout.id !== previousId } };
+    },
+    { status: 201, check: (data) => data.isNew },
+  ],
+  ["set is saved before plan delete", () => saveSet({}), { status: 201 }],
   ["plan delete removes own plan", () => deletePlan(plan.id), { status: 204 }],
   ["home is empty after plan delete", () => request("/"), { status: 200, bodyIncludes: "Nie masz jeszcze planu" }],
   [
@@ -219,6 +321,16 @@ const steps = [
     }),
     { rows: 0 },
   ],
+  [
+    "plan delete removes workouts",
+    async () => ({ rows: await countRows(account, "workouts", [workout.id]) }),
+    { rows: 0 },
+  ],
+  [
+    "set save after plan delete finds no workout",
+    () => saveSet({ id: randomUUID() }),
+    { status: 404, errorCode: "workout_not_found" },
+  ],
   ["repeated plan delete finds nothing", () => deletePlan(plan.id), { status: 404, errorCode: "plan_not_found" }],
   ["signin page redirects signed-in user", () => request("/auth/signin"), { status: 302, locationExact: "/" }],
   [
@@ -229,6 +341,14 @@ const steps = [
   ["home redirects after signout", () => request("/"), { status: 302, location: "/auth/signin" }],
 ];
 
+function isErrorBody(data) {
+  const keys = (value) =>
+    Object.keys(value ?? {})
+      .sort()
+      .join();
+  return keys(data) === "error" && keys(data.error) === "code,message" && data.error.message !== "";
+}
+
 function matches(actual, expected) {
   if (actual.status !== expected.status) return false;
   if (actual.rows !== expected.rows) return false;
@@ -236,6 +356,8 @@ function matches(actual, expected) {
   if (expected.locationExact !== undefined && actual.location !== expected.locationExact) return false;
   if (expected.locationIncludes !== undefined && !actual.location.includes(expected.locationIncludes)) return false;
   if (expected.errorCode !== undefined && actual.errorCode !== expected.errorCode) return false;
+  if (expected.errorCode !== undefined && !isErrorBody(actual.data)) return false;
+  if (expected.check !== undefined && !(actual.data && expected.check(actual.data))) return false;
   if (expected.bodyIncludes !== undefined && !actual.body.includes(expected.bodyIncludes)) return false;
   return true;
 }
