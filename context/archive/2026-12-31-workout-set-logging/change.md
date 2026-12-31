@@ -1,10 +1,10 @@
 ---
 change_id: workout-set-logging
 title: Workout set logging
-status: impl_reviewed
+status: archived
 created: 2026-12-31
 updated: 2026-12-31
-archived_at: null
+archived_at: 2026-12-31T17:54:44Z
 ---
 
 ## Notes
