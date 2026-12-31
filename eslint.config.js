@@ -76,6 +76,7 @@ const tokenOnlyFiles = [
   "src/pages/index.astro",
   "src/pages/dev/kitchen-sink.astro",
   "src/components/plans/PlanList.astro",
+  "src/components/plans/DeletePlanButton.tsx",
 ];
 
 // Hex and CSS color functions, arbitrary values (not variants like data-[state=open]:), Tailwind palette colors.
@@ -104,7 +105,7 @@ const designTokensConfig = defineConfig({
 const scriptsConfig = defineConfig({
   files: ["scripts/**/*.mjs"],
   extends: [tseslint.configs.disableTypeChecked],
-  languageOptions: { globals: { console: true, process: true, fetch: true, URLSearchParams: true } },
+  languageOptions: { globals: { console: true, process: true, fetch: true, URL: true, URLSearchParams: true } },
   rules: { "no-console": "off" },
 });
 

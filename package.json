@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs",
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.mjs",
     "parse-check": "node --env-file-if-exists=.env scripts/parse-check.mjs",
     "db:types": "supabase gen types typescript --local > src/db.types.ts"
   },
@@ -33,6 +33,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.64.0",
     "openai": "^7.82.1",
+    "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.0",

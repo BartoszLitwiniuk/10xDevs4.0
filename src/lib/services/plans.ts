@@ -57,6 +57,14 @@ export async function getPlan(supabase: TypedSupabaseClient, id: string): Promis
   };
 }
 
+/** Deletes a plan with its days and exercises (FR-007); false when not found or not owned. */
+export async function deletePlan(supabase: TypedSupabaseClient, id: string): Promise<boolean> {
+  // Under RLS a DELETE that matches no row is not an error, so ask for the deleted ids back.
+  const { data, error } = await supabase.from("plans").delete().eq("id", id).select("id");
+  if (error) throw new Error(`deletePlan failed: ${error.message}`);
+  return data.length > 0;
+}
+
 function toTargetSets(value: unknown): TargetSet[] {
   if (!Array.isArray(value)) return [];
   return value.map((set: unknown) => {

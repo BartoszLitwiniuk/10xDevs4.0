@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { z } from "astro/zod";
 import OpenAI from "openai";
 import { OPENAI_API_KEY } from "astro:env/server";
+import { apiError } from "@/lib/api-error";
 import { createClient } from "@/lib/supabase";
 import { MAX_INPUT_CHARS, PARSER_MODEL, parsePlanText, type ParseFailureCode } from "@/lib/services/plan-parser";
 import { logImportFailure } from "@/lib/services/import-failures";
@@ -13,10 +14,6 @@ export const prerender = false;
 const BodySchema = z.object({
   text: z.string().trim().min(1).max(MAX_INPUT_CHARS),
 });
-
-function apiError(status: number, code: string, message: string): Response {
-  return Response.json({ error: { code, message } }, { status });
-}
 
 const PARSE_FAILURES: Record<ParseFailureCode, { status: number; message: string }> = {
   no_exercises_found: {
