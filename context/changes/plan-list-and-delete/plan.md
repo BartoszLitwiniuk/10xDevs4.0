@@ -299,28 +299,28 @@ Każdy wiersz ładuje małą wyspę, ale wszystkie dzielą jeden pakiet JS. List
 
 #### Automated
 
-- [x] 2.1 Lint i typy przechodzą, także reguła tokenów dla nowego komponentu: `npm run lint && npx astro check`
-- [x] 2.2 Build przechodzi: `npm run build`
-- [x] 2.3 Smoke nadal przechodzi: `npm run smoke`
-- [x] 2.4 Pliki S-03 nietknięte: `git diff --stat main -- ":(literal)src/pages/plans/[id]/days"` nic nie zwraca
+- [x] 2.1 Lint i typy przechodzą, także reguła tokenów dla nowego komponentu: `npm run lint && npx astro check` — 87db3a9
+- [x] 2.2 Build przechodzi: `npm run build` — 87db3a9
+- [x] 2.3 Smoke nadal przechodzi: `npm run smoke` — 87db3a9
+- [x] 2.4 Pliki S-03 nietknięte: `git diff --stat main -- ":(literal)src/pages/plans/[id]/days"` nic nie zwraca — 87db3a9
 
 #### Manual
 
-- [x] 2.5 Na szerokości telefonu usunięcie planu działa, a „Anuluj” i Esc niczego nie usuwają
-- [x] 2.6 Dwa plany z tego samego dnia da się odróżnić po godzinie na liście i w oknie
-- [x] 2.7 Bez sieci okno pokazuje błąd, a po jej powrocie ponowienie usuwa plan
-- [x] 2.8 Usunięcie planu skasowanego wcześniej w innej karcie odświeża listę bez błędu
-- [x] 2.9 Kitchen sink pokazuje kosz, okno i stan błędu, a fokus klawiatury jest widoczny i wraca na kosz po anulowaniu
+- [x] 2.5 Na szerokości telefonu usunięcie planu działa, a „Anuluj” i Esc niczego nie usuwają — 87db3a9
+- [x] 2.6 Dwa plany z tego samego dnia da się odróżnić po godzinie na liście i w oknie — 87db3a9
+- [x] 2.7 Bez sieci okno pokazuje błąd, a po jej powrocie ponowienie usuwa plan — 87db3a9
+- [x] 2.8 Usunięcie planu skasowanego wcześniej w innej karcie odświeża listę bez błędu — 87db3a9
+- [x] 2.9 Kitchen sink pokazuje kosz, okno i stan błędu, a fokus klawiatury jest widoczny i wraca na kosz po anulowaniu — 87db3a9
 
 ### Phase 3: Wdrożenie przed S-03
 
 #### Automated
 
-- [ ] 3.1 Próbny push pokazuje tylko migrację S-05: `npx supabase db push --dry-run`
+- [x] 3.1 Próbny push pokazuje tylko migrację S-05: `npx supabase db push --dry-run`
 - [ ] 3.2 Checki `ci` i `smoke` na PR są zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 3.3 Użytkownik zatwierdził `npx supabase db push` i migracja jest zastosowana
+- [x] 3.3 Użytkownik zatwierdził `npx supabase db push` i migracja jest zastosowana
 - [ ] 3.4 Na preview, na telefonie, usunięcie testowego planu działa, a pozostałe plany zostają
 - [ ] 3.5 PR S-05 jest scalony do `main` przed PR S-03

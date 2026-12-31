@@ -15,7 +15,7 @@ Bartbell: mobile-first web app that turns pasted text gym plans into clickable w
 - `npm run dev` — dev server at `localhost:4321`; runs detached, manage with `npx astro dev status|logs|stop`
 - `npm run build` — production build; the first build on a fresh `node_modules` can fail in Vite dependency optimization — rerun once
 - `npm run lint` — ESLint with type-checked rules
-- `npm run smoke` — auth-flow smoke test against a running server (`BASE_URL`); run after dependency upgrades
+- `npm run smoke` — auth and plan-delete smoke test against a running server (`BASE_URL`); needs local `SUPABASE_URL`/`SUPABASE_KEY` in `.env` (refuses any other host) and creates test accounts; run after dependency upgrades
 - `npm run parse-check` — manual plan-parser check against OpenAI (costs money, never in CI); real coach plans go in gitignored `scripts/fixtures/plans/local/`
 - Other scripts (`lint:fix`, `format`): @package.json
 
