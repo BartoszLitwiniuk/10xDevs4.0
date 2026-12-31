@@ -54,7 +54,7 @@ npm run dev
 - `npm run lint` - Run ESLint with type-checked rules
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
-- `npm run smoke` - Smoke test the auth flow and plan deletion against a running server (`BASE_URL`, defaults to `http://localhost:4321`) and local Supabase
+- `npm run smoke` - Smoke test the auth flow, plan deletion and workouts against a running server (`BASE_URL`, defaults to `http://localhost:4321`) and local Supabase
 - `npm run parse-check` - Manual check of the plan parser on fixture plans (calls OpenAI, costs money, not run in CI); put real coach plans in the gitignored `scripts/fixtures/plans/local/`
 
 ## Project Structure
@@ -112,7 +112,7 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-`npx supabase start` applies the migrations in `supabase/migrations/` to the local database (`npx supabase db reset` re-applies them). For the hosted project, run `npx supabase db push` only after approval, and before merging code that needs the new schema.
+`npx supabase start` applies the migrations in `supabase/migrations/` to the local database; apply new ones with `npx supabase migration up`. Git worktrees share this database, so do not run `db reset` without asking. For the hosted project, run `npx supabase db push` only after approval, and before merging code that needs the new schema.
 
 ### Using a cloud Supabase project instead
 
@@ -174,7 +174,7 @@ Set `SUPABASE_URL`, `SUPABASE_KEY` and `OPENAI_API_KEY` in the Vercel project fo
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that checks the access rules (public sign-in page, anonymous redirect and `401`, Google sign-in redirect to Supabase) and walks a signed-in path through the password API (sign-up, sign-in, protected `/`, plan deletion, sign-out) over HTTP. Test plans are created directly in Supabase with `create_plan`, so no OpenAI key is needed. Run it against the dev server after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that checks the access rules (public sign-in page, anonymous redirect and `401`, Google sign-in redirect to Supabase) and walks a signed-in path through the password API (sign-up, sign-in, protected `/`, workouts, plan deletion, sign-out) over HTTP. Test plans are created directly in Supabase with `create_plan`, so no OpenAI key is needed. Run it against the dev server after dependency upgrades:
 
 ```bash
 npm run dev
