@@ -21,7 +21,7 @@
 | Pattern Consistency | PASS    |
 | Success Criteria    | PASS    |
 
-Zakres: `41b5f1f..b54b711`. Wszystkie zaplanowane elementy istnieją, a lista „What We're NOT Doing" jest zachowana. Dodatki bez wpływu na zakres: `useContinuedWorkout.ts`, `workout-api.ts`, obsługa fokusu, szerszy typ `readJson`. Izolacja użytkowników (RLS, granty kolumnowe) bez uwag.
+Zakres: `eaf005a..8887129` (po rebase). Wszystkie zaplanowane elementy istnieją, a lista „What We're NOT Doing" jest zachowana. Dodatki bez wpływu na zakres: `useContinuedWorkout.ts`, `workout-api.ts`, obsługa fokusu, szerszy typ `readJson`. Izolacja użytkowników (RLS, granty kolumnowe) bez uwag.
 
 ## Success criteria evidence (2026-12-31)
 
